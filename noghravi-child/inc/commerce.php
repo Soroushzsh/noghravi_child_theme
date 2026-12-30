@@ -59,17 +59,41 @@ function ng_display_price_groups( $args ) {
 }
 
 // This filter runs during the add request, before is_product() is available.
-// Mark only Woo's own action. The popup itself runs on single products only.
+// Mark only Woo's own success action. The form field distinguishes the
+// Quick View origin from other catalog adds; it is never proof of success.
 add_filter( 'wc_add_to_cart_message_html', static function ( $message ) {
 	if ( ! is_string( $message ) || '' === $message ) {
 		return $message;
 	}
+	$quick_view = isset( $_POST['ng_quick_view'] ) && '1' === $_POST['ng_quick_view'];
 	$notice = new WP_HTML_Tag_Processor( $message );
 	if ( $notice->next_tag( array( 'tag_name' => 'a', 'class_name' => 'wc-forward' ) ) ) {
 		$notice->add_class( 'ng-cart-success-link' );
+		if ( $quick_view ) {
+			$notice->add_class( 'ng-quick-view-success-link' );
+		}
 		return $notice->get_updated_html();
 	}
-	return $message;
+
+	// Fill in the missing action only for a plain Woo success message. Leave
+	// custom markup/actions and Woo's redirect-to-cart behavior untouched.
+	if ( ! $quick_view || 'yes' === get_option( 'woocommerce_cart_redirect_after_add' )
+		|| trim( $message ) !== wp_strip_all_tags( $message )
+		|| ! preg_match( '/[^\s\p{Z}]/u', html_entity_decode( $message, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) {
+		return $message;
+	}
+
+	$cart_url = wc_get_cart_url();
+	// Use the same strict URL policy as the store's wishlist links.
+	if ( ! ng_is_same_origin_share_url( $cart_url ) ) {
+		return $message;
+	}
+	$href = esc_url( $cart_url, array( 'http', 'https' ) );
+	if ( '' === $href ) {
+		return $message;
+	}
+	return $message . ' <a class="button wc-forward ng-cart-success-link ng-quick-view-success-link" href="' . $href . '">'
+		. esc_html__( 'View cart', 'woocommerce' ) . '</a>';
 }, 99 );
 
 function ng_commerce_is_catalog() {

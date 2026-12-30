@@ -558,11 +558,11 @@ body.ng-site:is(.woocommerce-cart, .woocommerce-checkout) #main :is(.cart-empty,
 }
 
 /* The inline Woo notice stays unchanged until commerce.js promotes it. */
-body.ng-site.single-product .woocommerce-notices-wrapper.ng-cart-popup-empty:empty {
+body.ng-site:is(.single-product, .ng-catalog) .woocommerce-notices-wrapper.ng-cart-popup-empty:empty {
 	display: none;
 }
 
-body.ng-site.single-product .woocommerce-message.ng-cart-popup {
+body.ng-site:is(.single-product, .ng-catalog) .woocommerce-message.ng-cart-popup {
 	--ng-cart-popup-gutter: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 	--ng-cart-popup-inset: calc(max(var(--ng-cart-popup-top, 0px), env(safe-area-inset-top, 0px)) + 10px);
 	position: fixed;
@@ -585,7 +585,7 @@ body.ng-site.single-product .woocommerce-message.ng-cart-popup {
 	animation: ng-cart-popup-in 140ms ease-out;
 }
 
-body.ng-site.single-product .ng-cart-popup .message-container {
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .message-container {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	gap: 8px;
@@ -598,12 +598,12 @@ body.ng-site.single-product .ng-cart-popup .message-container {
 	text-align: start;
 }
 
-body.ng-site.single-product .ng-cart-popup .message-container::before,
-body.ng-site.single-product .ng-cart-popup .message-container::after {
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .message-container::before,
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .message-container::after {
 	content: none;
 }
 
-body.ng-site.single-product .ng-cart-popup-status {
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup-status {
 	grid-column: 1 / -1;
 	margin: 0;
 	color: var(--ng-ink);
@@ -612,8 +612,8 @@ body.ng-site.single-product .ng-cart-popup-status {
 	overflow-wrap: anywhere;
 }
 
-body.ng-site.single-product .woocommerce-message.ng-cart-popup .message-container a.button.wc-forward,
-body.ng-site.single-product .ng-cart-popup .ng-cart-popup-close {
+body.ng-site:is(.single-product, .ng-catalog) .woocommerce-message.ng-cart-popup .message-container a.button.wc-forward,
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .ng-cart-popup-close {
 	display: inline-flex;
 	float: none;
 	align-items: center;
@@ -626,7 +626,7 @@ body.ng-site.single-product .ng-cart-popup .ng-cart-popup-close {
 	line-height: 1.5;
 }
 
-body.ng-site.single-product .woocommerce-message.ng-cart-popup .message-container a.button.wc-forward {
+body.ng-site:is(.single-product, .ng-catalog) .woocommerce-message.ng-cart-popup .message-container a.button.wc-forward {
 	width: auto;
 	max-width: 100%;
 	justify-self: start;
@@ -639,7 +639,7 @@ body.ng-site.single-product .woocommerce-message.ng-cart-popup .message-containe
 	overflow-wrap: anywhere;
 }
 
-body.ng-site.single-product .ng-cart-popup .ng-cart-popup-close {
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .ng-cart-popup-close {
 	width: 44px;
 	padding: 0;
 	background: #fff;
@@ -647,9 +647,9 @@ body.ng-site.single-product .ng-cart-popup .ng-cart-popup-close {
 	font-size: 1.4rem;
 }
 
-body.ng-site.single-product .ng-cart-popup a.wc-forward:hover { box-shadow: inset 0 0 0 100px rgb(0 0 0 / 12%); }
-body.ng-site.single-product .ng-cart-popup .ng-cart-popup-close:hover { background: var(--ng-rose); }
-body.ng-site.single-product .ng-cart-popup :is(a, button):focus-visible {
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup a.wc-forward:hover { box-shadow: inset 0 0 0 100px rgb(0 0 0 / 12%); }
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup .ng-cart-popup-close:hover { background: var(--ng-rose); }
+body.ng-site:is(.single-product, .ng-catalog) .ng-cart-popup :is(a, button):focus-visible {
 	outline: 2px solid var(--ng-wine);
 	outline-offset: 2px;
 }
@@ -660,7 +660,7 @@ body.ng-site.single-product .ng-cart-popup :is(a, button):focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	body.ng-site.single-product .woocommerce-message.ng-cart-popup { animation: none; }
+	body.ng-site:is(.single-product, .ng-catalog) .woocommerce-message.ng-cart-popup { animation: none; }
 }
 
 /* Keep the parent's Quick View trigger, responsive visibility and AJAX

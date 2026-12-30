@@ -193,6 +193,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_localize_script( 'ng-store', 'ngPriceFormat', array(
 			'group'   => wc_get_price_thousand_separator(),
 			'decimal' => wc_get_price_decimal_separator(),
+			'places'  => (string) wc_get_price_decimals(),
 		) );
 	}
 	if ( $face ) {

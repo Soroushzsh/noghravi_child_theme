@@ -45,10 +45,17 @@ class Storefront(unittest.TestCase):
             self.assertEqual(changed, {"style.css", "inc/commerce.php", "assets/ng/commerce.css",
                                        "assets/ng/cart-block.js", "inc/product-share.php", "woocommerce/share.php",
                                        "assets/ng/product-share.js", "assets/ng/product-share.css"})
-            self.assertFalse(set(rc9.namelist()) - set(self.zip.namelist()))
-            changed = {n[len(slug):] for n in self.zip.namelist()
-                       if n not in rc9.namelist() or rc9.read(n) != self.zip.read(n)}
+            rc10 = ZipFile(root / "dist/rc10/noghravi-child.zip")
+            self.addCleanup(rc10.close)
+            self.assertFalse(set(rc9.namelist()) - set(rc10.namelist()))
+            changed = {n[len(slug):] for n in rc10.namelist()
+                       if n not in rc9.namelist() or rc9.read(n) != rc10.read(n)}
             self.assertEqual(changed, {"style.css", "assets/ng/commerce.css"})
+            self.assertEqual(set(rc10.namelist()), set(self.zip.namelist()))
+            changed = {n[len(slug):] for n in self.zip.namelist() if rc10.read(n) != self.zip.read(n)}
+            self.assertEqual(changed, {"style.css", "inc/commerce.php", "inc/storefront.php",
+                                       "assets/ng/commerce.css", "assets/ng/commerce.js",
+                                       "assets/ng/store.js", "assets/ng/account.css"})
 
     def test_quick_view_and_pages(self):
         with ZipFile(root.parent / "current-theme/flatsome-fa.zip") as z:
@@ -97,6 +104,10 @@ class Storefront(unittest.TestCase):
         self.assertIn("add_filter( 'wc_add_to_cart_message_html'", php)
         self.assertIn("ng-cart-success-link", php)
         self.assertIn("ng-cart-success-link", self.text("assets/ng/commerce.js"))
+        self.assertIn("ng-quick-view-success-link", php)
+        self.assertIn("ng_is_same_origin_share_url( $cart_url )", php)
+        self.assertIn("wc_get_cart_url()", php)
+        self.assertIn("ng_quick_view", self.text("assets/ng/commerce.js"))
 
     def test_cart_and_price_scope(self):
         php = self.text("inc/commerce.php")

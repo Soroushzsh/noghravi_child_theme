@@ -13,10 +13,16 @@
 		// grouping in the DOM, not just the saved thousands character.
 		const gap = '[\\s\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2060\\u2066-\\u2069]*';
 		const groups = new RegExp(`(${digit})${gap}([,،٬])${gap}(?=${digit}{3}(?!${digit}))`, 'gu');
+		// Some zero-decimal stores use ", " for groups and "," for decimals.
+		// Only accept the full spaced pattern, never a bare ambiguous decimal.
+		const spacedGroup = String(format?.places) === '0' && decimal === ','
+			&& /^,\s+$/u.test(format.group);
+		const spacedInteger = new RegExp(`^${gap}${digit}{1,3}(?:,\\s${gap}${digit}{3})+${gap}(?:تومان|ریال)?${gap}$`, 'u');
 		function tidy(node) {
 			if (node.parentElement?.closest('input,textarea,script,style,[contenteditable]')) return;
+			const integer = spacedGroup && spacedInteger.test(node.data);
 			const compact = node.data.replace(groups, (original, last, separator) =>
-				separator === decimal ? original : last + '٬');
+				separator === decimal && !integer ? original : last + '٬');
 			if (compact !== node.data) node.data = compact;
 		}
 		function scan(element) {

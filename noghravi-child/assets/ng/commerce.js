@@ -48,13 +48,131 @@
 	const isVisible = (element) => element.getClientRects().length > 0
 		&& getComputedStyle(element).visibility === 'visible';
 
-	function enhanceProductCartNotice() {
+	const quickViewContainer = '.product-lightbox .product-quick-view-container';
+	const quickViewForm = `.mfp-wrap:not(.mfp-removing) ${quickViewContainer} form.cart`;
+	const quickViewTrigger = 'a.quick-view[data-prod][aria-haspopup="dialog"]';
+
+	function enhanceQuickView(catalog) {
+		let requestedOpener;
+		let dialog;
+		let wrapper;
+		let titleSequence = 0;
+		const triggers = () => [...document.querySelectorAll(quickViewTrigger)];
+
+		document.addEventListener('click', ({ target }) => {
+			const trigger = target.closest?.(quickViewTrigger);
+			if (trigger?.dataset.prod) requestedOpener = trigger;
+		}, true);
+
+		if (catalog) {
+			document.addEventListener('formdata', ({ target, formData }) => {
+				// Only identify the form's origin. Woo still controls submission and
+				// sets the success marker only when it generates its own add notice.
+				if (target.matches?.(quickViewForm) && target.method === 'post') {
+					formData.set('ng_quick_view', '1');
+				}
+			}, true);
+		}
+
+		const update = () => {
+			const panel = wrapper?.querySelector(quickViewContainer)?.closest('.product-lightbox') || null;
+			if (dialog?.panel === panel || (!dialog && !panel)) return;
+			if (dialog) {
+				const { wrap, title, generatedId, opener, attrs, close, closeAttrs } = dialog;
+				for (const [element, previous] of [[wrap, attrs], [close, closeAttrs]]) {
+					if (!element) continue;
+					for (const [name, value] of previous) {
+						if (value === null) element.removeAttribute(name);
+						else element.setAttribute(name, value);
+					}
+				}
+				if (generatedId) title.removeAttribute('id');
+				dialog = null;
+				// Flatsome's afterClose first focuses the card title. Prefer the
+				// actual opener, but don't take focus from a replacement lightbox.
+				if (!document.querySelector('.mfp-wrap') && opener?.isConnected && isVisible(opener)) {
+					opener.focus({ preventScroll: true });
+				}
+			}
+			if (!panel) return;
+
+			const wrap = panel.closest('.mfp-wrap');
+			const close = wrap.querySelector('button.mfp-close');
+			const title = panel.querySelector('.product-lightbox-inner h1');
+			const opener = (requestedOpener?.getAttribute('aria-expanded') === 'true' && requestedOpener)
+				|| triggers().find((trigger) => trigger.getAttribute('aria-expanded') === 'true') || requestedOpener;
+			requestedOpener = null;
+			const attrs = ['role', 'aria-modal', 'aria-labelledby', 'aria-label']
+				.map((name) => [name, wrap.getAttribute(name)]);
+			const closeAttrs = close && ['aria-label', 'title'].map((name) => [name, close.getAttribute(name)]);
+			const namedByTitle = Boolean(title?.textContent.trim());
+			const generatedId = namedByTitle && !title.id;
+			wrap.setAttribute('role', 'dialog');
+			wrap.setAttribute('aria-modal', 'true');
+			if (namedByTitle) {
+				if (generatedId) {
+					let id;
+					do { id = `ng-quick-view-title-${++titleSequence}`; } while (document.getElementById(id));
+					title.id = id;
+				}
+				wrap.setAttribute('aria-labelledby', title.id);
+			} else {
+				wrap.removeAttribute('aria-labelledby');
+				wrap.setAttribute('aria-label', 'مشاهده سریع محصول');
+			}
+			close?.setAttribute('aria-label', 'بستن نمایش سریع محصول');
+			close?.setAttribute('title', 'بستن');
+			dialog = { panel, wrap, title, generatedId, opener, attrs, close, closeAttrs };
+			if (!wrap.contains(document.activeElement)) wrap.focus({ preventScroll: true });
+		};
+
+		document.addEventListener('keydown', (event) => {
+			if (event.defaultPrevented) return;
+			// Flatsome binds click to an anchor presented as a button.
+			if (!dialog && event.key === ' ' && event.target.matches?.(quickViewTrigger)) {
+				event.preventDefault();
+				if (!event.repeat) event.target.click();
+				return;
+			}
+			if (!dialog || event.key !== 'Tab') return;
+			const { wrap } = dialog;
+			const stops = [...wrap.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+				.filter((element) => element.tabIndex >= 0 && !element.matches(':disabled, input[type="hidden"]')
+					&& !element.closest('[inert]') && isVisible(element))
+				.sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+			const index = stops.indexOf(document.activeElement);
+			if (index === -1 || (event.shiftKey ? index === 0 : index === stops.length - 1)) {
+				event.preventDefault();
+				(stops[event.shiftKey ? stops.length - 1 : 0] || wrap).focus();
+			}
+		});
+
+		// Magnific still owns opening, Escape, focusin containment and teardown.
+		// The parent prepends its wrapper to the body. Watch only wrapper
+		// insert/remove there; content replacements are scoped to that wrapper.
+		const contents = new MutationObserver(update);
+		const syncWrapper = () => {
+			const next = document.querySelector('body > .mfp-wrap');
+			if (next === wrapper) return;
+			contents.disconnect();
+			wrapper = next;
+			if (wrapper) contents.observe(wrapper, { childList: true, subtree: true });
+			update();
+		};
+		new MutationObserver((records) => {
+			if (records.some(({ addedNodes, removedNodes }) =>
+				[...addedNodes, ...removedNodes].some((node) => node.matches?.('.mfp-wrap')))) syncWrapper();
+		}).observe(document.body, { childList: true });
+		syncWrapper();
+	}
+
+	function enhanceCartNotice(singleProduct, catalog) {
 		const main = document.querySelector('#main');
 		if (!main) return;
 
 		const basket = document.querySelector('.ng-product-basket[href]');
 		const cartURL = (href) => {
-			if (!href) return null;
+			if (typeof href !== 'string' || !href.trim() || href.trim().startsWith('#')) return null;
 			try {
 				const url = new URL(href, document.baseURI);
 				if (url.origin === location.origin && /^https?:$/.test(url.protocol)) {
@@ -71,17 +189,21 @@
 		const seen = new WeakSet();
 		let dismissCurrent;
 
-		const showNotice = (confirmedAjax = false) => {
+		const showNotice = (source) => {
 			const matches = [];
 			// Flatsome calls wc_print_notices on flatsome_after_header BEFORE #main.
-			for (const notice of scope.querySelectorAll('.woocommerce-message:not(.ng-cart-popup)')) {
+			// A Quick View AJAX event must not consume a different inline notice.
+			const notices = source === 'quick-view-ajax' ? [] : scope.querySelectorAll('.woocommerce-message:not(.ng-cart-popup)');
+			for (const notice of notices) {
 				if (seen.has(notice)) continue;
 				seen.add(notice);
-				if (notice.matches('.woocommerce-error, .woocommerce-info') || !isVisible(notice)) continue;
+				if (notice.matches('.woocommerce-error, .woocommerce-info') || notice.closest('.mfp-wrap')
+					|| !isVisible(notice)) continue;
 
 				const link = notice.querySelector('.message-container a.button.wc-forward[href]');
 				if (!link?.getAttribute('href')?.trim()) continue;
-				const destination = cartURL(link.href);
+				if (!singleProduct && !link.classList.contains('ng-quick-view-success-link')) continue;
+				const destination = cartURL(link.getAttribute('href'));
 				if (destination === null || (cart !== null && destination !== cart)) continue;
 
 				const container = link.closest('.message-container');
@@ -91,7 +213,7 @@
 				const text = copy.textContent.trim();
 				// A cart link alone isn't proof of an add (e.g. custom informational notices).
 				const message = text.replace(/[\s‌]+/g, ' ');
-				if (link.classList.contains('ng-cart-success-link')
+				if (!singleProduct || link.classList.contains('ng-cart-success-link')
 					|| /\b(?:has|have) been added to your cart\b/i.test(message)
 					|| /به سبد(?: خرید(?:تان)?)?(?: شما)? (?:اضافه|افزوده) (?:شد|گردید)/.test(message)) {
 					matches.push({ notice, container, link, text });
@@ -99,7 +221,7 @@
 			}
 			// Flatsome's AJAX extension only inserts error HTML, not success HTML.
 			// Only a confirmed event on the current form can create this fallback.
-			if (!matches.length && confirmedAjax && cart !== null) {
+			if (!matches.length && source && cart !== null) {
 				const notice = document.createElement('div');
 				notice.className = 'woocommerce-message';
 				const container = document.createElement('div');
@@ -190,7 +312,8 @@
 				}
 			};
 			const escape = (event) => {
-				if (event.key === 'Escape' && !event.defaultPrevented) dismiss();
+				if (event.key === 'Escape' && !event.defaultPrevented
+					&& !document.querySelector('.mfp-wrap, [aria-modal="true"]')) dismiss();
 			};
 			function dismiss() {
 				if (dismissCurrent !== dismiss) return;
@@ -231,15 +354,30 @@
 				updateTimer();
 			});
 			updateTimer();
+			return true;
 		};
 
-		showNotice(); // Default Woo flow: the successful POST reloads the product page.
-		const form = main.querySelector('.product-main form.cart, .product-summary form.cart, .entry-summary form.cart');
-		if (window.jQuery && form) {
+		showNotice(); // Native Woo POST reloads the page with a server-rendered notice.
+		const form = singleProduct && main.querySelector('.product-main form.cart, .product-summary form.cart, .entry-summary form.cart');
+		if (window.jQuery && (form || catalog)) {
+			let quickViewPending = false;
 			window.jQuery(document.body).on('added_to_cart.ngCommerceNotice', (event, fragments, cartHash, $button) => {
 				const button = $button?.[0];
-				if (button instanceof HTMLElement && button.matches('.single_add_to_cart_button') && button.closest('form.cart') === form) {
-					requestAnimationFrame(() => showNotice(true));
+				if (!(button instanceof HTMLElement) || !button.matches('.single_add_to_cart_button')) return;
+				if (form && button.closest('form.cart') === form) {
+					requestAnimationFrame(() => showNotice('product-ajax'));
+				} else if (catalog && !quickViewPending && button.isConnected && button.closest(quickViewForm)
+					&& typeof cartHash === 'string' && cartHash && fragments && typeof fragments === 'object'
+					&& !Array.isArray(fragments) && Object.keys(fragments).length) {
+					const wrap = button.closest('.mfp-wrap');
+					quickViewPending = true;
+					requestAnimationFrame(() => {
+						quickViewPending = false;
+						// Expose the basket action without changing native dialog or form handlers.
+						if (showNotice('quick-view-ajax') && wrap.isConnected && button.closest(quickViewForm)) {
+							wrap.querySelector('button.mfp-close')?.click();
+						}
+					});
 				}
 			});
 		}
@@ -356,8 +494,11 @@
 			});
 		}
 		enhanceFilters();
-		if (document.body.classList.contains('single-product')) {
-			enhanceProductCartNotice();
+		const singleProduct = document.body.classList.contains('single-product');
+		const catalog = document.body.classList.contains('ng-catalog');
+		enhanceQuickView(catalog);
+		if (singleProduct || catalog) enhanceCartNotice(singleProduct, catalog);
+		if (singleProduct) {
 			enhanceProduct();
 		}
 	}

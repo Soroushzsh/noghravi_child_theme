@@ -1,5 +1,6 @@
-"""Local CSS checks against Flatsome RTL styles. No remote AJAX or cart submissions."""
+"""Loopback Quick View checks. No WordPress runtime or real cart submissions."""
 import base64
+import json
 import re
 from zipfile import ZipFile
 from mobile_feedback import root, run, parent
@@ -90,10 +91,10 @@ def popup(photo=False, inside=False, variable=True):
     <div class="product-lightbox-inner" style="padding:30px"><a class="plain" href="/product/"><h1>انگشتر نقره نگین</h1></a>
     <div class="is-divider small"></div><p class="price">{price()}</p>
     <div class="woocommerce-product-details__short-description"><p>محصول و قیمت آزمایشی؛ قابل فروش نیست.</p></div>
-    <form class="cart {'variations_form' if variable else ''}">{options}
+    <form class="cart {'variations_form' if variable else ''}" method="post" action="">{options}
     {'<div class="woocommerce-variation-add-to-cart variations_button">' if variable else ''}
-    <div class="quantity buttons_added"><input type="button" class="minus button" value="−"><input type="number" class="qty" value="1" min="1" max="4"><input type="button" class="plus button" value="+"></div>
-    <button type="submit" class="single_add_to_cart_button button alt">افزودن به سبد خرید</button>{'</div>' if variable else ''}
+    <div class="quantity buttons_added"><input type="button" class="minus button" value="−"><input type="number" class="qty" name="quantity" value="1" min="1" max="4"><input type="button" class="plus button" value="+"></div>
+    <button type="submit" name="add-to-cart" value="7" class="single_add_to_cart_button button alt">افزودن به سبد خرید</button>{'</div>' if variable else ''}
     </form><div class="product_meta"><span class="posted_in">دسته: <a>انگشتر نقره</a></span></div>
     </div></div></div></div>{close if inside else ''}</div>
     </div></div>{'' if inside else close}</div>"""
@@ -119,6 +120,117 @@ if(q('select')){
 }
 button.focus();await frame();
 check(rect('.single_add_to_cart_button').bottom<=innerHeight+1,'unreachable cart action');
+ """
+
+
+def notice(identity, href, marker='ng-cart-success-link ng-quick-view-success-link'):
+    action = '' if href is None else f'<a class="button wc-forward {marker}" href="{href}">سبد خرید</a>'
+    return f"""<div id="{identity}" role="alert" class="woocommerce-message message-wrapper">
+    <div class="message-container">محصول به سبد خرید شما اضافه شد. {action}</div></div>"""
+
+
+unrelated_notices = (
+    '<div class="woocommerce-error" role="alert">محصول موجود نیست.</div>'
+    + notice('other-add', '/basket/', 'ng-cart-success-link')
+    + notice('unrelated', '/basket/', '')
+)
+native_result = (
+    '<script>window.wc_add_to_cart_params = {cart_url:"/basket/?view=current"};</script>'
+    '<div class="woocommerce-notices-wrapper">' + notice('native-success', '/basket/?view=current') + '</div>'
+    + unrelated_notices + listing()
+)
+native_checks = """
+const popup=q('.ng-cart-popup'), link=popup?.querySelector('a');
+check(document.querySelectorAll('.ng-cart-popup').length===1 && popup.id==='native-success','one confirmed POST notice');
+check(link?.href===location.origin+'/basket/?view=current' && link.textContent==='مشاهده سبد خرید','native basket action');
+check(getComputedStyle(popup).position==='fixed' && popup.querySelector('[role=status]').textContent.includes('اضافه شد'),'floating status');
+check(q('.woocommerce-error').getAttribute('role')==='alert' && q('#other-add').getAttribute('role')==='alert'
+    && q('#unrelated').getAttribute('role')==='alert','unchanged inline notices');
+await new Promise(resolve=>setTimeout(resolve,7800));
+check(!q('.ng-cart-popup') && q('.woocommerce-error') && q('#unrelated'),'timeout dismisses only popup');
+"""
+
+
+def interactive(inside=False, cart='/basket/'):
+    dialog = json.dumps(popup(inside=inside, variable=False).removeprefix(base))
+    return listing() + unrelated_notices + f"""
+    <script>
+    const handlers = {{}};
+    window.jQuery = () => ({{on: (name, fn) => {{handlers[name.split('.')[0]]=fn;}}}});
+    window.wc_add_to_cart_params = {{cart_url: {json.dumps(cart)}}};
+    window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()),16);
+    window.cancelAnimationFrame = clearTimeout;
+    const opener=q('.quick-view');
+    // Model the parent's open/afterClose DOM and focus transitions, not Woo requests.
+    opener.addEventListener('click', event => {{
+        event.preventDefault();
+        opener.setAttribute('aria-expanded','true');
+        document.body.insertAdjacentHTML('beforeend', {dialog});
+        q('.mfp-close').addEventListener('click', () => {{
+            opener.setAttribute('aria-expanded','false');
+            q('.mfp-wrap').remove();
+            q('.mfp-bg').remove();
+            const title=q('.product-title a');
+            title.tabIndex=-1;
+            title.focus();
+        }});
+        q('.mfp-wrap').focus();
+    }});
+    document.addEventListener('keyup', event => {{
+        if (event.key==='Escape') q('.mfp-close')?.click();
+    }});
+    </script>
+    """
+
+
+dialog_checks = """
+const key = (element, key, shiftKey=false, type='keydown') =>
+    element.dispatchEvent(new KeyboardEvent(type,{key,shiftKey,bubbles:true,cancelable:true}));
+opener.focus();
+check(!key(opener,' '),'Space opens native trigger');
+await frame();
+const wrap=q('.mfp-wrap'), close=q('.mfp-close');
+check(wrap?.getAttribute('aria-modal')==='true' && wrap.getAttribute('role')==='dialog','Quick View semantics');
+check(document.getElementById(wrap.getAttribute('aria-labelledby'))===q('.product-lightbox h1'),'named from product title');
+check(close.getAttribute('title')==='بستن' && close.getAttribute('aria-label').startsWith('بستن'),'localized close');
+check(wrap.contains(document.activeElement),'initial focus is inside');
+const stops=[...wrap.querySelectorAll('a[href], input, button')];
+stops[0].focus();
+check(!key(stops[0],'Tab',true) && document.activeElement===stops.at(-1),'reverse Tab wraps');
+check(!key(stops.at(-1),'Tab') && document.activeElement===stops[0],'forward Tab wraps');
+const form=q('form.cart'), button=q('.single_add_to_cart_button');
+const data=new FormData(form,button);
+check(form.method==='post' && form.getAttribute('action')==='' && data.get('quantity')==='1'
+    && data.get('add-to-cart')==='7' && data.get('ng_quick_view')==='1','native POST fields and originating form');
+const other=document.createElement('form');
+other.method='post'; document.body.append(other);
+check(!new FormData(other).has('ng_quick_view'),'other forms not tagged');
+key(document.activeElement,'Escape',false,'keyup');
+await frame();
+check(!q('.mfp-wrap') && document.activeElement===opener && opener.getAttribute('aria-expanded')==='false','Escape restores opener');
+opener.click(); await frame(); q('.mfp-close').click(); await frame();
+check(document.activeElement===opener,'click dismissal restores opener');
+"""
+
+
+ajax_checks = """
+opener.click(); await frame();
+const button=q('.single_add_to_cart_button');
+const fragments={'div.widget_shopping_cart_content':'<div class="widget_shopping_cart_content"></div>'};
+const added=(control, result=fragments, hash='cart-hash') => handlers.added_to_cart(null,result,hash,[control]);
+const unrelated=document.createElement('button');
+unrelated.className='single_add_to_cart_button'; q('#main').append(unrelated);
+added(unrelated);
+added(button, {}, '');
+button.classList.add('disabled', 'loading');
+button.disabled=true;
+added(button, {}, '');
+await frame();
+check(!q('.ng-cart-popup') && q('.mfp-wrap'),'unrelated or unconfirmed add ignored');
+// An extension can leave the submit button disabled or loading even after
+// Woo delivers confirmed fragments and cart hash.
+added(button); added(button);
+await frame(); await frame();
 """
 
 
@@ -134,12 +246,34 @@ if __name__ == '__main__':
         run(popup(), popup_checks, width, height=610, budget=1200)
     for width in (360, 850, 1280):
         run(popup(inside=True, variable=False), popup_checks, width, height=520, budget=1200)
+    run(native_result, native_checks, 1024)
+    for href in (None, '', '#', '/not-the-basket/', '//unrelated.invalid/basket/'):
+        run('<script>window.wc_add_to_cart_params={cart_url:"/basket/"};</script>'
+            + notice('unchanged', href) + unrelated_notices + listing(), """
+            check(!q('.ng-cart-popup') && q('#unchanged').getAttribute('role')==='alert'
+                && q('.woocommerce-error'),'no popup without a verified basket action');
+        """, 1024)
+    for inside in (False, True):
+        run(interactive(inside), dialog_checks, 1024, budget=1800)
+    run(interactive(), ajax_checks + """
+        const popup = q('.ng-cart-popup');
+        check(document.querySelectorAll('.ng-cart-popup').length===1 && popup.querySelector('a').pathname==='/basket/','one AJAX popup');
+        check(!q('.mfp-wrap') && document.activeElement===opener,'AJAX closes Quick View and restores opener');
+        check(q('#other-add').getAttribute('role')==='alert' && q('.woocommerce-error'),'AJAX leaves inline notices');
+        popup.querySelector('button').click();
+        check(!q('.ng-cart-popup'),'manual popup dismissal');
+    """, 1024, budget=1800)
+    run(interactive(cart=None), ajax_checks + """
+        check(!q('.ng-cart-popup') && q('.mfp-wrap'),'missing Woo cart action does not invent a link or close dialog');
+    """, 1024, budget=1800)
     run(base + '<div class="mfp-wrap mfp-ready"><div class="mfp-container"><div class="mfp-content">'
         '<div class="lightbox-content account-login"></div></div></div>' + close + '</div>'
         '<nav class="woocommerce-pagination woocommerce-pagination--without-numbers ng-ac-pagination">'
         '<a href="/orders/" class="button">قبلی</a></nav>', """
         check(getComputedStyle(q('.mfp-close')).mixBlendMode==='difference','other overlay changed');
         check(getComputedStyle(q('.account-login')).borderRadius==='0px','account panel changed');
+        check(!q('.mfp-wrap').hasAttribute('aria-modal') && q('.mfp-close').outerHTML.includes('بستن'),
+            'other lightbox semantics unchanged');
         check(getComputedStyle(q('.ng-ac-pagination a')).fontFamily!=='NgVazir, Tahoma, sans-serif' ||
             getComputedStyle(q('.ng-ac-pagination a')).borderRadius!=='12px','nonnumbered navigation changed');
     """, 390)

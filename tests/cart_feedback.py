@@ -108,6 +108,21 @@ if __name__ == "__main__":
     run("""<script>ngPriceFormat.decimal=','; ngPriceFormat.group='.';</script>
         <span class="woocommerce-Price-amount">12.345,678</span>""",
         "check(q('.woocommerce-Price-amount').textContent==='12.345,678','decimal comma changed');")
+    for places in ('0', '3'):
+        run(f"""<script>window.ngPriceFormat={{decimal:',',group:', ',places:'{places}'}};</script>
+            <div class="product-lightbox"><span class="woocommerce-Price-amount"><bdi>10, 000, 000&nbsp;<span>تومان</span></bdi></span></div>
+            <div id="order_review"></div>
+            <span class="woocommerce-Price-amount" id="decimal">1,234</span>
+            <span class="woocommerce-Price-amount" id="small">22</span>
+            <input class="woocommerce-Price-amount" value="11, 000, 000">""", """
+            const zero=ngPriceFormat.places==='0';
+            check(q('bdi').firstChild.data.trim()===(zero?'10٬000٬000':'10, 000, 000'),'quick price');
+            q('#order_review').innerHTML='<span class="woocommerce-Price-amount">۲۱, ۰۰۰, ۰۰۰ تومان</span>';
+            await frame();
+            check(q('#order_review').textContent===(zero?'۲۱٬۰۰۰٬۰۰۰ تومان':'۲۱, ۰۰۰, ۰۰۰ تومان'),'updated checkout');
+            check(q('#decimal').textContent==='1,234' && q('#small').textContent==='22','ambiguous or small value');
+            check(q('input').value==='11, 000, 000','form mutation');
+        """)
     marked = flatsome_product.replace('button wc-forward', 'button wc-forward ng-cart-success-link').replace(
         'به سبد خرید شما اضافه شد.', 'در سبد شماست.')
     run(marked, "check(q('.ng-cart-popup a')?.pathname==='/cart/','translated add success');", budget=800)
