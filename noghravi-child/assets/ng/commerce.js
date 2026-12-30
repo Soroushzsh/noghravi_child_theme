@@ -12,6 +12,25 @@
 		const form = document.querySelector('.ng-catalog-toolbar .ng-filter-form');
 		if (!form) return;
 
+		// A configured Flatsome sidebar has its own mobile drawer. Keep its
+		// native trigger and handlers, but group it under the one filter toggle.
+		const drawer = document.querySelector('.category-filtering.show-for-medium');
+		const trigger = drawer?.querySelector('a.filter-button[data-open="#shop-sidebar"]');
+		const label = trigger?.querySelector('strong');
+		if (label && document.querySelector('#shop-sidebar .widget')
+			&& form.closest('details.ng-filters')) {
+			label.textContent = 'گزینه‌های بیشتر فروشگاه';
+			const access = document.createElement('div');
+			access.className = 'ng-sidebar-access show-for-medium';
+			access.append(trigger);
+			form.append(access);
+			// Active filter chips and custom content stay above the product grid.
+			if (!drawer.textContent.trim() && [...drawer.children].every(child =>
+				child.matches('div.inline-block') && !child.childElementCount)) {
+				drawer.classList.add('ng-empty-filter-row');
+			}
+		}
+
 		// WooCommerce supplies the ordering markup, options and change handler.
 		// Set its destination to the unpaginated route when already on /page/2/.
 		const ordering = form.closest('.ng-catalog-toolbar').querySelector('.woocommerce-ordering');
@@ -412,6 +431,28 @@
 			};
 			positionWishlist();
 			mobile.addEventListener('change', positionWishlist);
+
+			// YITH automatic placement can duplicate the gallery shortcode.
+			// Hide only the matching single-product action, never a different
+			// product or a fallback when the theme's heart is unavailable.
+			const summary = document.querySelector('.product-main .product-summary');
+			if (summary) {
+				const single = '.yith-wcwl-add-to-wishlist--single';
+				const sync = () => {
+					const primary = galleryWish.querySelector(single);
+					const id = primary && [...primary.classList].find(name => /^add-to-wishlist-\d+$/.test(name));
+					const available = id && galleryWish.querySelector('.wishlist-button')?.offsetWidth
+						&& primary.querySelector('a[href], button:not(:disabled)');
+					for (const extra of summary.querySelectorAll(`:scope > ${single}`)) {
+						extra.classList.toggle('ng-duplicate-wish', Boolean(available && extra.classList.contains(id)));
+					}
+				};
+				const changes = new MutationObserver(sync);
+				changes.observe(summary, { childList: true });
+				changes.observe(galleryWish, { childList: true, subtree: true });
+				mobile.addEventListener('change', sync);
+				sync();
+			}
 		}
 
 		const bar = document.querySelector('.ng-mobile-buy');

@@ -611,6 +611,12 @@
         text-align: center;
         overflow-wrap: anywhere;
     }
+    .ng-site #yith-wcwl-form table.wishlist_table:not(.wishlist_manage_table) td.product-remove a.remove {
+        position: static;
+        margin: 0;
+        color: var(--ng-wine);
+        border-color: currentColor;
+    }
     /* Parent Flatsome/YITH mobile list uses thumbnail + item-details and an
        absolutely positioned remove control; restore it to the row flow. */
     .ng-site ul.wishlist_table.mobile:not(.wishlist_manage_table) li[id^="yith-wcwl-row-"] .item-wrapper {

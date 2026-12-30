@@ -98,6 +98,22 @@ body.ng-site .ng-filter-form {
 
 /* Preserve the native disclosure's closed state even with author display rules. */
 body.ng-site .ng-filters:not([open]) .ng-filter-form { display: none; }
+body.ng-site .ng-filter-form .ng-sidebar-access { margin: 0; }
+body.ng-site.ng-catalog .category-filtering.ng-empty-filter-row { display: none !important; }
+@media (min-width: 850px) {
+	body.ng-site .ng-filter-form .ng-sidebar-access { display: none; }
+}
+body.ng-site .ng-sidebar-access .filter-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	margin: 0;
+	border-radius: 12px;
+	background: #fff;
+	color: var(--ng-wine);
+}
 
 body.ng-site .ng-price-filter {
 	display: grid;
@@ -218,6 +234,7 @@ body.ng-site :is(.product-small.box, .woocommerce-product-gallery) .image-tools:
 
 /* Flatsome's inherited show-on-hover disables pointer targets until hover. */
 body.ng-site .ng-commerce-wishlist { pointer-events: auto; }
+body.ng-site.single-product .product-summary > .ng-duplicate-wish { display: none; }
 
 body.ng-site .ng-commerce-wishlist .wishlist-button.button {
 	display: inline-grid;

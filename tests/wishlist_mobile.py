@@ -13,6 +13,7 @@ with ZipFile(parent) as archive:
 hidden_price = """
 @media(max-width:768px) {
   .ng-site .wishlist_table .product-price { display:none; }
+  .wishlist_table .product-remove a.remove { position:absolute; top:0; right:0; }
 }
 """
 price = """<span class="woocommerce-Price-amount amount"><bdi>۱۱٬۰۰۰٬۰۰۰&nbsp;
@@ -26,7 +27,7 @@ table = f"""
   <td class="product-name"><a href="/product/">انگشتر نقره نگین‌دار (آزمایشی) با عنوان بلند</a></td>
   <td class="product-price">{price}</td><td class="product-stock-status"><span>موجود</span></td>
   <td class="product-add-to-cart"><a href="/cart/">افزودن به سبد خرید</a></td>
-  <td class="product-remove"><a href="#" aria-label="حذف"><i aria-hidden="true"></i></a></td>
+  <td class="product-remove"><a class="remove remove_from_wishlist" href="#" aria-label="حذف">×</a></td>
  </tr></tbody>
 </table></div>
 """
@@ -67,6 +68,8 @@ check(bdiBox.width>0 && bdiBox.height>0 && bdiBox.left>=rowBox.left-1 &&
       bdiBox.bottom<=rowBox.bottom+1,'price clipped outside row');
 check(priceNode.scrollWidth<=priceNode.clientWidth+1,'price text clipped');
 check(q('.product-name').offsetWidth>0 && q('.product-stock-status').offsetWidth>0,'title and stock readable');
+const thumbnail=rect('.product-thumbnail'),remove=rect('.product-remove a');
+check(remove.right<=thumbnail.left || remove.left>=thumbnail.right,'remove overlaps photo');
 for (const selector of ['.product-add-to-cart a','.product-remove a']) {
  const target=q(selector), r=target.getBoundingClientRect();
  check(r.width>=44 && r.height>=44,selector+' 44px bounds');

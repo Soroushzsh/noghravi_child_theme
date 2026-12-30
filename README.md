@@ -26,12 +26,14 @@ No settings, roles, payment gateways or accounts are changed by packaging.
 
 ## Development
 
+- [RC12 candidate and staging retest](docs/rc12-staging.md)
 - [RC11 scope and acceptance criteria](docs/rc11-plan.md)
 - [Staging settings and retest instructions](docs/rc11-staging.md)
 - [Source and package boundaries](docs/adr/004-public-source.md)
 
 ```sh
 python3 -B tests/test_builder.py
+php -n tests/catalog_sidebar.php
 for f in noghravi-child/assets/ng/*.js tests/*.cjs; do node --check "$f" || exit 1; done
 find noghravi-child noghravi-store tests -name '*.php' -exec php -l {} \;
 ```

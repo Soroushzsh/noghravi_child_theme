@@ -6,6 +6,11 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'wp_enqueue_scripts', static function () {
+	if ( is_checkout() && ! is_wc_endpoint_url() && ! has_block( 'woocommerce/checkout', get_queried_object_id() )
+		&& 0 === strpos( get_locale(), 'fa' ) ) {
+		wp_enqueue_script( 'ng-checkout', get_stylesheet_directory_uri() . '/assets/ng/checkout.js',
+			array( 'wc-checkout' ), wp_get_theme()->get( 'Version' ), true );
+	}
 	if ( is_cart() ) {
 		wp_enqueue_style( 'ng-empty-cart', get_stylesheet_directory_uri() . '/assets/ng/empty-cart.css',
 			array( 'ng-commerce' ), wp_get_theme()->get( 'Version' ) );
@@ -99,6 +104,59 @@ add_filter( 'wc_add_to_cart_message_html', static function ( $message ) {
 function ng_commerce_is_catalog() {
 	return is_shop() || is_product_taxonomy()
 		|| ( is_search() && 'product' === get_query_var( 'post_type' ) );
+}
+
+function ng_commerce_catalog_sidebar_template( $template ) {
+	if ( is_admin() || wp_doing_ajax() || ( defined( 'WC_DOING_AJAX' ) && WC_DOING_AJAX )
+		|| ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_customize_preview()
+		|| is_preview() || is_feed() || is_embed() || is_404()
+		|| isset( $_GET['wc-ajax'] ) || isset( $_GET['uxb_iframe'] )
+		|| isset( $_GET['uxb_mode'] ) || isset( $_GET['uxb_preview'] )
+		|| ( function_exists( 'ux_builder_is_active' ) && ux_builder_is_active() )
+		|| ! ( is_search() ? 'product' === get_query_var( 'post_type' ) : ( is_shop() || is_product_taxonomy() ) )
+		|| ! is_string( $template )
+		|| trailingslashit( wp_normalize_path( get_template_directory() ) ) . 'woocommerce/archive-product.php' !== wp_normalize_path( $template )
+		|| ( is_shop() && ! is_search() && get_theme_mod( 'html_shop_page_content', '' ) ) ) {
+		return $template;
+	}
+	add_filter( 'theme_mod_category_sidebar', 'ng_commerce_empty_catalog_sidebar', PHP_INT_MAX );
+	return $template;
+}
+add_filter( 'template_include', 'ng_commerce_catalog_sidebar_template', PHP_INT_MAX );
+
+function ng_commerce_empty_catalog_sidebar( $layout ) {
+	global $wp_registered_sidebars;
+	if ( ! in_array( $layout, array( 'left-sidebar', 'right-sidebar', 'off-canvas' ), true )
+		|| wc_get_loop_prop( 'is_shortcode' )
+		|| 'shop-sidebar' !== ( $wp_registered_sidebars['shop-sidebar']['id'] ?? null )
+		|| false !== is_active_sidebar( 'shop-sidebar' ) ) {
+		return $layout;
+	}
+
+	// Visibility filters can hide configured widgets on the current request.
+	foreach ( array( get_option( 'sidebars_widgets', array() ), wp_get_sidebars_widgets() ) as $sidebars ) {
+		if ( ! is_array( $sidebars )
+			|| ( array_key_exists( 'shop-sidebar', $sidebars ) && array() !== $sidebars['shop-sidebar'] ) ) {
+			return $layout;
+		}
+	}
+
+	// Flatsome's default left layout has no named part: Woo falls back to category.php.
+	$parent = trailingslashit( wp_normalize_path( get_template_directory() ) ) . 'woocommerce/';
+	$path   = WC()->template_path();
+	foreach ( array( $layout, 'none' ) as $name ) {
+		$part = 'layouts/category-' . $name . '.php';
+		$file = locate_template( array( $part, $path . $part ) );
+		if ( ! $file && 'left-sidebar' === $name ) {
+			$part = 'layouts/category.php';
+			$file = locate_template( array( $part, $path . $part ) );
+		}
+		if ( $parent . $part !== wp_normalize_path( $file ) ) {
+			return $layout;
+		}
+	}
+
+	return 'none';
 }
 
 function ng_commerce_requested_orderby( $query ) {
