@@ -1,0 +1,98 @@
+.ng-product-share {
+	margin-block: 0.875rem;
+	color: var(--ng-ink, #302327);
+	text-align: start;
+}
+
+.ng-product-share .ng-product-share__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.ng-product-share--wishlist .ng-product-share__actions {
+	justify-content: center;
+}
+
+.ng-product-share .ng-product-share__action {
+	appearance: none;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid #85777a;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: none;
+	color: #5c5053;
+	font: inherit;
+	letter-spacing: normal;
+	text-decoration: none;
+	text-transform: none;
+	cursor: pointer;
+}
+
+.ng-product-share .ng-product-share__action:hover {
+	border-color: var(--ng-wine, #802640);
+	background: var(--ng-rose, #faf3f3);
+	color: var(--ng-wine, #802640);
+	box-shadow: none;
+}
+
+.ng-product-share .ng-product-share__action:focus,
+.ng-product-share .ng-product-share__url:focus {
+	outline: 2px solid var(--ng-wine, #802640);
+	outline-offset: 2px;
+}
+
+.ng-product-share .ng-product-share__action svg {
+	display: block;
+	flex: none;
+	width: 22px;
+	height: 22px;
+}
+
+.ng-product-share .ng-product-share__status {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+.ng-product-share .ng-product-share__status:not(:empty),
+.ng-product-share .ng-product-share__manual {
+	margin-block-start: 0.5rem;
+}
+
+.ng-product-share .ng-product-share__manual {
+	display: block;
+	color: inherit;
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+.ng-product-share .ng-product-share__url {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	margin: 0.25rem 0 0;
+	padding: 0.5rem;
+	border: 1px solid #85777a;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: none;
+	color: var(--ng-ink, #302327);
+	font-size: 1rem;
+	text-align: left;
+	user-select: text;
+}
+
+.ng-product-share .ng-product-share__action[hidden],
+.ng-product-share .ng-product-share__manual[hidden] {
+	display: none;
+}

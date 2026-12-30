@@ -1,0 +1,155 @@
+/* Only style the named UX Builder rows, not other pages or UX Blocks. */
+.ng-site .ng-home {--frame:var(--ng-width);--gap:20px;--rail:18px;--unit:20%;--h:clamp(305px,29vw,445px)}
+.ng-home .section-content > p:empty,.ng-home .col-inner>p:empty,.ng-home .text-inner>p:empty,
+.ng-site .ng-home :is(.ng-hero--mobile,.ng-gift-touch,.ng-gift-guide .ng-cta) {display:none}
+.ng-site .ng-home .section-content > .row {width:var(--frame);max-width:100%;margin:0 auto}
+.ng-site .ng-home .section-content > .ng-hero {margin-top:22px}
+.ng-home .ng-hero-slider,.ng-home .ng-tile,.ng-home .ng-gift-banner {border-radius:21px;overflow:hidden}
+.ng-home .banner .banner-layers.container {max-width:none;padding:0}
+.ng-home .ng-hero .ng-hero-slide {padding-top:var(--h)!important;background:#f6e5d0}
+.ng-home :is(.ng-mirror,.ng-portrait) .banner-bg img {width:73%;left:0;right:auto}
+.ng-home .ng-mirror .banner-bg img {transform:scaleX(-1)}
+.ng-home .ng-hero-slide .banner-bg:after {
+	content:"";position:absolute;inset:0;pointer-events:none;
+	background:linear-gradient(90deg,transparent 35%,#f6e5d014 44%,#f5e3cfcf 63%,#f7e9d8 74%,#f2dfc9);
+}
+.ng-site .ng-home .banner :is(p,h2,h3) {padding:0;margin:0;text-transform:none;letter-spacing:0;line-height:1.55;color:#42241d}
+.ng-site .ng-home .banner p {font-size:clamp(14px,1.3vw,18px)}
+.ng-site .ng-home .ng-hero-copy p:first-child,.ng-site .ng-home .ng-gift-touch p {
+	display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;color:var(--ng-wine);font-size:clamp(13px,1.15vw,16px)
+}
+.ng-home .ng-hero-copy p:first-child:before,.ng-home .ng-hero-copy p:first-child:after,.ng-home .ng-gift-touch p:before {
+	content:"";height:1px;width:2em;background:currentColor;opacity:.38
+}
+.ng-site .ng-home .ng-hero-copy h2 {font-size:clamp(38px,4.6vw,67px);font-weight:850;margin:10px 0}
+.ng-site .ng-home .banner .button {
+	display:inline-flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:32px;
+	background:var(--ng-wine);color:white;margin:32px 0 0;padding:0 26px;min-height:48px;
+	letter-spacing:0;font-size:15px;font-weight:600;line-height:1.6;
+}
+.ng-site .ng-home .ng-gift-banner .ng-cta {display:none}
+.ng-home .ng-cta:after {content:"←";font:22px/1 sans-serif}
+.ng-home .ng-hero-slider .flickity-page-dots {bottom:12px}
+.ng-home .ng-hero-slider .flickity-page-dots .dot {border:0;background:#fff9;height:8px;width:8px;border-radius:9px;opacity:1;margin:0 5px}
+.ng-home .ng-hero-slider .flickity-page-dots .dot.is-selected {width:26px;background:#fff}
+.ng-home .ng-hero-slider .flickity-prev-next-button {opacity:1;transform:none;width:40px;height:40px;top:calc(50% - 20px)}
+.ng-home .ng-hero-slider .flickity-prev-next-button svg {padding:10px;background:#fffd;border:0;color:var(--ng-ink)}
+.ng-home .ng-hero-slider .flickity-prev-next-button .arrow {fill:currentColor}
+.ng-site .ng-home .section-content > .ng-categories {padding:32px 0 38px;flex-wrap:nowrap}
+.ng-home .ng-categories .col-inner {display:flex;flex-direction:column;align-items:center;gap:8px}
+.ng-site .ng-categories .img {max-width:min(10vw,122px);margin:0}
+.ng-home .ng-categories img {aspect-ratio:1;object-fit:cover;border:1px solid #e4c8ae;padding:5px;border-radius:50%}
+.ng-site .ng-home .ng-categories .button {position:static;margin:0;padding:0;min-height:0;border:0;color:var(--ng-ink);font:inherit;font-weight:620;letter-spacing:0;line-height:1.6}
+.ng-home .ng-categories .button:after {content:"";position:absolute;inset:0;z-index:2}
+.ng-home .ng-categories .col-inner:hover .button {color:var(--ng-wine)}
+.ng-site .ng-home .ng-heading {max-width:none;padding:0;margin:0 0 18px}
+.ng-site .ng-home .section-title {margin:0;border:0;gap:20px;font-size:clamp(18px,1.6vw,23px);line-height:1.6;color:var(--ng-ink);min-height:40px}
+.ng-site .ng-home .section-title-main {border:0;margin:0;padding:0;display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:0}
+.ng-home .section-title b:first-child {display:none}
+.ng-site .ng-home .section-title b {height:1px;opacity:.14}
+.ng-site .ng-home .section-title a {display:flex;align-items:center;gap:6px;color:var(--ng-wine);font-weight:620;font-size:14px;letter-spacing:0;padding:0;min-height:40px}
+.ng-home .ng-products .section-title a {margin-inline-end:100px}
+.ng-home .section-title a i {margin:0}
+.ng-home .ng-products--new {border-radius:22px;background:linear-gradient(110deg,#5b172c,#872c47 82%,#79223c);padding:20px 24px 24px}
+.ng-site .ng-home .ng-products--new :is(.section-title,.section-title a) {color:white}
+.ng-home .ng-products--new .section-title b {background:#fff}
+.ng-site .ng-home .row.ng-product-list {width:calc(100% + var(--rail));max-width:none;margin:0 calc(var(--rail) / -2)}
+.ng-site .ng-home .ng-product-list .col {width:var(--unit);max-width:var(--unit);flex-basis:var(--unit);padding:0 calc(var(--rail) / 2)}
+.ng-site .ng-home .product-small.box {color:var(--ng-ink);overflow:hidden}
+.ng-home .product-small.box .box-image img {aspect-ratio:1/1.03;object-fit:cover}
+.ng-site .ng-home .product-small.box .box-text {text-align:right;padding:14px 16px 18px}
+.ng-site .ng-home .product-small .product-cat {display:none}
+.ng-site .ng-home .product-small .product-title a {max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ng-site .ng-home .product-small .price {text-align:left;margin-top:12px;line-height:1.5}
+.ng-site .ng-home .price .woocommerce-Price-currencySymbol {font-size:.76em;font-weight:500}
+.ng-home .ng-product-list .flickity-prev-next-button {top:-57px;right:auto;left:8px;bottom:auto;height:36px;width:36px;opacity:1;transform:none;margin:0;min-height:0}
+.ng-home .ng-product-list .flickity-prev-next-button.next {left:52px}
+.ng-home .ng-product-list .flickity-prev-next-button svg {width:100%;height:100%;inset:0;transform:none;padding:9px;margin:0;border:1px solid #eee7e5;background:#fff}
+.ng-home .ng-product-list .flickity-prev-next-button .arrow {fill:var(--ng-ink)}
+.ng-home .ng-products--new .flickity-prev-next-button svg {background:transparent;border-color:#fff5}
+.ng-home .ng-products--new .flickity-prev-next-button .arrow {fill:#fff}
+.ng-site .ng-home .section-content > :is(.ng-collections,.ng-products--best,.ng-gift-guide) {margin-top:48px}
+.ng-site .ng-home .section-content > .ng-collections {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.ng-home .ng-collections>.col {max-width:none;width:100%}
+.ng-home .ng-collections>.col:first-child {grid-column:1/-1}
+.ng-site .ng-home .ng-collections .ng-heading {margin:0}
+.ng-home .ng-tile .text-box {pointer-events:none;background:linear-gradient(transparent,#24110fba)}
+.ng-site .ng-home .ng-tile h3 {color:white;display:flex;align-items:center;justify-content:space-between;font-size:clamp(17px,1.5vw,22px);padding:46px 20px 20px}
+.ng-home .ng-tile h3:after,.ng-home .ng-choice:after {content:"‹";font:1.35em/1 sans-serif;direction:ltr}
+.ng-home .ng-tile:focus-within {outline:3px solid var(--ng-wine);outline-offset:3px}
+.ng-home .ng-gift-banner {min-height:224px}
+.ng-home :is(.ng-gift-banner,.ng-hero--mobile) .text-inner.text-right {text-align:right}
+.ng-home .ng-gift-banner .banner-bg:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 28%,#f6e5d0ba 58%,#f4dfc4)}
+.ng-home .ng-hero-slider .flickity-page-dots {opacity:1;visibility:visible;z-index:3}
+.ng-home .ng-hero-slider .dot {position:relative}
+.ng-home .ng-hero-slider .dot:before {content:"";position:absolute;inset:-10px -5px}
+.ng-site .ng-home .ng-gift-wide h2 {font-size:clamp(22px,2.1vw,30px);margin-bottom:10px}
+.ng-site .ng-home .ng-gift-banner .ng-choice {margin:26px 0 0 6px;padding:8px 14px;gap:8px;min-height:44px;background:#fffd;color:var(--ng-wine);font-size:14px}
+.ng-home .ng-services .col-inner p {display:flex;align-items:center;justify-content:center;gap:12px;margin:0;min-height:130px;font-weight:600}
+.ng-home .ng-services svg,.ng-home .section-title svg {color:var(--ng-wine);width:26px;height:26px}
+.ng-home .ng-products--new .section-title svg {color:#f8d3a0}
+@media(min-width:850px) and (max-width:1110px) {
+	.ng-site .ng-home {--unit:25%;--gap:14px}
+	.ng-site .ng-home .ng-gift-banner .ng-choice {font-size:12px;padding:6px 9px;margin-left:2px;gap:4px}
+}
+@media(min-width:850px) and (max-height:820px) {
+	.ng-site .ng-home {--h:clamp(280px,25.5vw,334px)}
+	.ng-site .ng-home .section-content>.ng-hero {margin-top:16px}
+	.ng-site .ng-home .section-content>.ng-categories {padding:18px 0 20px}
+	.ng-site .ng-categories .img {max-width:min(8vw,95px)}
+	.ng-site .ng-home .ng-hero-copy h2 {font-size:clamp(40px,4.2vw,55px);margin:6px 0}
+	.ng-site .ng-home .ng-hero .ng-cta {margin-top:18px}
+	.ng-home .ng-mirror .banner-bg img {width:65%}
+}
+@media(max-width:849px) {
+	.ng-site .ng-home {--frame:calc(100% - 28px);--gap:12px;--rail:10px;--unit:calc(39vw + var(--rail));--h:47vw}
+	.ng-site .ng-home :is(.ng-hero--desktop,.ng-gift-wide,.ng-gift-banner .ng-choice,.ng-services) {display:none}
+	.ng-site .ng-home .ng-gift-banner .ng-cta {display:inline-flex}
+	.ng-site .ng-home .ng-gift-banner .ng-gift-touch,.ng-site .ng-home .section-content>.ng-hero--mobile {display:block;margin:0 auto}
+	.ng-home .ng-hero-slider,.ng-home .ng-tile,.ng-home .ng-gift-banner {border-radius:17px}
+	.ng-home .ng-hero-slide .banner-bg:after {background:linear-gradient(270deg,#fff1db70,transparent 58%)}
+	.ng-home .ng-portrait .banner-bg:after {background:linear-gradient(270deg,#f6e5d0 30%,transparent 80%)}
+	.ng-site .ng-home .ng-hero-copy p:first-child,.ng-site .ng-home .ng-gift-touch p {font-size:clamp(10px,2.65vw,17px);justify-content:flex-start;gap:6px}
+	.ng-home .ng-hero-copy p:first-child:after {display:none}
+	.ng-site .ng-home .banner h2 {font-size:clamp(18px,5.65vw,38px);margin:7px 0;font-weight:840}
+	.ng-site .ng-home .banner .ng-cta {min-height:33px;padding:6px 14px;font-size:clamp(11px,2.7vw,17px);gap:10px;margin:8px 0 0}
+	.ng-home .ng-cta:after {content:"‹";direction:ltr;font-size:18px}
+	.ng-home .ng-hero-slider .flickity-page-dots {bottom:5px}
+	.ng-home .ng-hero-slider .flickity-page-dots .dot {width:6px;height:6px;margin:0 4px}
+	.ng-home .ng-hero-slider .flickity-page-dots .dot.is-selected {width:17px}
+	.ng-site .ng-home .section-content>.ng-categories {padding:17px 0 19px;overflow-x:auto;gap:3vw;scrollbar-width:none;scroll-snap-type:x proximity}
+	.ng-home .ng-categories>.col {flex:0 0 calc((100% - 12vw)/5);max-width:none;scroll-snap-align:start}
+	.ng-home .ng-categories .col-inner {gap:5px}
+	.ng-site .ng-categories .img {max-width:100%}
+	.ng-home .ng-categories img {padding:1px}
+	.ng-site .ng-home .ng-categories .button {font-size:clamp(11px,3vw,14px)}
+	.ng-site .ng-home .section-content>.ng-products--new {padding:6px 16px 16px;width:100%;border-radius:0}
+	.ng-site .ng-home .section-title {gap:4px;font-size:17px}
+	.ng-site .ng-home .section-title-main {gap:7px}
+	.ng-site .ng-home .section-title a {margin:0;font-size:12px;gap:4px}
+	.ng-site .ng-home .ng-heading {margin-bottom:6px}
+	.ng-home .section-title b,.ng-home .ng-product-list .flickity-prev-next-button,.ng-home .ng-collections .section-title a,.ng-home .ng-collections .ng-icon {display:none}
+	.ng-home .section-title {justify-content:space-between}
+	.ng-site .ng-home .row.ng-product-list {width:calc(100% + 21px);margin-left:-16px}
+	.ng-site .ng-home .ng-products--best .row.ng-product-list {width:calc(100% + 19px);margin-left:-14px}
+	.ng-site .ng-home .ng-commerce-wishlist .wishlist-button.button {height:32px;width:32px;min-height:32px;min-width:32px}
+	.ng-site .ng-home .ng-commerce-wishlist .wishlist-button:before {content:"";position:absolute;inset:-6px}
+	.ng-site .ng-home .ng-commerce-wishlist .wishlist-button svg {width:18px;height:18px}
+	.ng-site .ng-home .product-small.box .quick-view {display:none}
+	.ng-site .ng-home .product-small.box .box-image img {aspect-ratio:1.06}
+	.ng-site .ng-home .product-small.box .box-text {padding:8px}
+	.ng-site .ng-home .product-small .product-title a {font-size:12.5px}
+	.ng-site .ng-home .product-small .price {font-size:14px;margin-top:6px}
+	.ng-site .ng-home .section-content>:is(.ng-collections,.ng-products--best,.ng-gift-guide) {margin-top:18px}
+	.ng-site .ng-home .section-content>.ng-collections {grid-template-columns:repeat(2,minmax(0,1fr))}
+	.ng-site .ng-home .ng-tile h3 {font-size:16px;padding:30px 14px 11px}
+	.ng-home .ng-gift-banner {min-height:130px}
+	.ng-site .ng-home .ng-gift-touch h2 {font-size:clamp(17px,4.85vw,30px)}
+}
+@media(min-width:481px) and (max-width:849px) {
+	.ng-site .ng-home {--unit:calc(29vw + var(--rail));--h:45vw}
+	.ng-site .ng-home .banner .ng-cta {min-height:44px;padding-inline:20px}
+	.ng-site .ng-home .ng-tile {padding-top:86%!important}
+	.ng-site .ng-home .ng-hero-copy h2 {margin:12px 0}
+	.ng-site .ng-categories .img {max-width:110px}
+}

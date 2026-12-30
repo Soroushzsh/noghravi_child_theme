@@ -1,0 +1,513 @@
+/* NG02: account and auth, scoped to the child theme's account markup. */
+.ng-account-page .ng-ac-page-content {
+    --ng-ac-surface: #fcfbfa;
+    color: var(--ng-ink, #302327);
+    background: var(--ng-ac-surface);
+    min-width: 0;
+}
+.ng-account-page .ng-ac-inner-page:not(:has(.ng-ac)) {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 28px clamp(14px, 3vw, 36px);
+}
+.ng-account-page .ng-ac-auth-page { background: white; }
+.ng-ac, .ng-ac-auth-scene { color: var(--ng-ink, #302327); line-height: 1.65; }
+.ng-ac :is(h1, h2, h3), .ng-ac-auth-scene h1 {
+    color: inherit;
+    letter-spacing: normal;
+    line-height: 1.45;
+    margin: 0;
+    text-transform: none;
+}
+.ng-ac :is(a, button, input, select, textarea, [tabindex]):focus-visible,
+.ng-ac-auth-scene :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ng-wine, #802640);
+    outline-offset: 3px;
+}
+.ng-ac-icon { display: inline-flex; flex: 0 0 auto; justify-content: center; align-items: center; width: 21px; height: 21px; }
+.ng-ac-icon svg { width: 100%; height: 100%; }
+.ng-ac-layout {
+    display: grid;
+    grid-template-columns: clamp(230px, 21vw, 290px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(22px, 2.4vw, 36px);
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 32px clamp(16px, 3vw, 36px) 48px;
+}
+.ng-ac-layout > .ng-ac-navigation { grid-column: 1; grid-row: 1; }
+.ng-ac-layout > .woocommerce-MyAccount-content {
+    grid-column: 2;
+    grid-row: 1;
+    float: none;
+    width: auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.ng-ac-card {
+    background: white;
+    border: 1px solid var(--ng-line, #eee7e5);
+    border-radius: 20px;
+    box-shadow: 0 3px 14px #48201805;
+}
+.ng-ac-navigation { padding: 10px 14px 15px; }
+.ng-ac-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--ng-line, #eee7e5);
+    padding: 12px 4px 18px;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+.ng-ac-identity-text { min-width: 0; overflow-wrap: anywhere; }
+.ng-ac-identity-text bdi { color: var(--ng-muted, #786e70); font-size: 13px; }
+.ng-ac-avatar, .ng-ac-field-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--ng-rose, #faf3f3);
+    color: var(--ng-wine, #802640);
+}
+.ng-ac-avatar .ng-ac-icon { width: 25px; height: 25px; }
+.ng-ac-edit {
+    display: grid;
+    place-items: center;
+    margin-inline-start: auto;
+    flex: 0 0 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    color: var(--ng-wine, #802640);
+}
+.ng-ac-edit .ng-ac-icon { width: 17px; height: 17px; }
+.ng-ac-navigation .woocommerce-MyAccount-navigation { float: none; width: auto; }
+.ng-ac-navigation ul, .ng-ac-extra {
+    display: grid;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.ng-ac-navigation li, .ng-ac-extra li { margin: 0; padding: 0; list-style: none; }
+.ng-ac-navigation li a, .ng-ac-extra li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 49px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    color: #504446;
+    font-size: 15px;
+    text-decoration: none;
+}
+.ng-ac-navigation li :is(a:hover, a[aria-current="page"]), .ng-ac-edit:hover, .ng-ac-extra li a:hover {
+    background: var(--ng-rose, #faf3f3);
+    color: var(--ng-wine, #802640);
+}
+.ng-ac-navigation li a[aria-current="page"] { font-weight: 700; }
+.ng-ac-navigation .woocommerce-MyAccount-navigation-link--customer-logout {
+    border-top: 1px solid var(--ng-line, #eee7e5);
+    margin-top: 8px;
+    padding-top: 8px;
+}
+.ng-ac-navigation .woocommerce-MyAccount-navigation-link--customer-logout a { color: var(--ng-wine, #802640); }
+.ng-ac-mobile-top, .ng-ac-quick, .ng-ac-extra { display: none; }
+.ng-ac-back .ng-ac-icon { transform: rotate(180deg); }
+.ng-ac-panel-title, .ng-ac-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+.ng-ac-panel-title { margin-bottom: 14px; }
+.ng-ac-section-title { margin: 20px 0 7px; }
+.ng-ac-panel-title h1, .ng-ac-section-title h2 { font-size: clamp(17px, 1.55vw, 21px); }
+.ng-ac .ng-ac-link, .ng-ac-auth-top a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ng-wine, #802640);
+    font-size: 14px;
+    font-weight: 620;
+    text-decoration: none;
+}
+.ng-ac .ng-ac-link:hover, .ng-ac-auth-top a:hover, .ng-ac-auth-switch a:hover { text-decoration: underline; }
+.ng-ac-link .ng-ac-icon, .ng-ac-button .ng-ac-icon { width: 17px; height: 17px; }
+.ng-ac .ng-ac-button, .ng-ac :is(.woocommerce-MyAccount-content, .ng-ac-receipt) .button,
+.ng-ac-auth-box .account-container button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: var(--ng-wine, #802640);
+    color: white;
+    padding: 8px 16px;
+    margin: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 670;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+    text-decoration: none;
+}
+.ng-ac .ng-ac-button:hover, .ng-ac .woocommerce-MyAccount-content .button:hover,
+.ng-ac-auth-box .account-container button.button:hover { background: #692038; }
+.ng-ac .ng-ac-hello {
+    position: relative;
+    display: flex;
+    isolation: isolate;
+    align-items: center;
+    min-height: 145px;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 22px 4.3%;
+    background: #f8eadd;
+    color: #4f2c29;
+}
+.ng-ac-hello img {
+    position: absolute;
+    z-index: -2;
+    inset: 0 auto 0 0;
+    width: 72%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 51%;
+}
+.ng-ac-hello::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, transparent 22%, #f8eadd96 41%, #f8eadd 62%, #f9eee4 100%);
+}
+.ng-ac-hello h1 { font-size: clamp(20px, 2vw, 29px); font-weight: 800; }
+.ng-ac-hello .ng-ac-icon { color: #946141; vertical-align: middle; }
+.ng-ac-hello p { margin: 7px 0 0; color: #674d40; }
+.ng-ac-empty { display: grid; justify-items: center; gap: 8px; padding: 22px 16px; text-align: center; }
+.ng-ac-empty > .ng-ac-icon { color: var(--ng-wine, #802640); width: 24px; height: 24px; }
+.ng-ac-empty h2 { font-size: 17px; }
+.ng-ac-empty p { font-size: 14px; color: var(--ng-muted, #786e70); margin: 0; }
+.ng-ac-empty .ng-ac-button { margin-top: 5px; }
+.ng-ac ul.ng-ac-saved {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(9px, 1.15vw, 15px);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.ng-ac-saved li { min-width: 0; margin: 0; list-style: none; }
+.ng-ac-saved li a { display: block; height: 100%; color: inherit; border-radius: inherit; }
+.ng-ac-saved li a:hover h3 { color: var(--ng-wine, #802640); text-decoration: underline; }
+.ng-ac-saved-image {
+    position: relative;
+    aspect-ratio: 1.25;
+    overflow: hidden;
+    border-radius: 19px 19px 0 0;
+    background: var(--ng-rose, #faf3f3);
+}
+.ng-ac-saved-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ng-ac-saved-heart {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline-end: 9px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--ng-wine, #802640);
+    background: white;
+    border-radius: 50%;
+}
+.ng-ac-saved-heart .ng-ac-icon { width: 16px; height: 16px; }
+.ng-ac-saved-heart svg { fill: currentColor; }
+.ng-ac-saved-info { padding: 9px 10px 11px; color: var(--ng-wine, #802640); font-size: 13px; }
+.ng-ac-saved-info h3 { margin-bottom: 5px; color: var(--ng-ink, #302327); font-size: 14px; }
+.ng-ac-saved-info .amount { color: inherit; white-space: normal; }
+.ng-ac-orders { display: grid; gap: 14px; }
+.ng-ac-order, .ng-ac-receipt, .ng-ac-notes, .ng-ac-profile { padding: 21px clamp(16px, 2vw, 28px); }
+.ng-ac-order-summary, .ng-ac-order-meta, .ng-ac-order-brief, .ng-ac-order-actions, .ng-ac-tracking {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+.ng-ac-order-summary, .ng-ac-tracking { justify-content: space-between; }
+.ng-ac-order-meta h2 { font-size: 16px; font-weight: 720; }
+.ng-ac-order-meta time, .ng-ac-total small { font-size: 13px; color: var(--ng-muted, #786e70); }
+.ng-ac-order-meta h2 + time { padding-inline-start: 14px; border-inline-start: 1px solid var(--ng-line, #eee7e5); }
+.ng-ac-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f3efee;
+    color: #5e5354;
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 13px;
+    font-weight: 660;
+}
+.ng-ac-status .ng-ac-icon { width: 16px; height: 16px; }
+.ng-ac-status--waiting { background: #fff3dc; color: #79500e; }
+.ng-ac-status--good { background: #edf8f1; color: #266649; }
+.ng-ac-status--alert { background: #faeaef; color: #802640; }
+.ng-ac .ng-ac-tracker {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+    text-align: center;
+}
+.ng-ac .ng-ac-tracker li {
+    flex: 1 1 0;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    color: var(--ng-wine, #802640);
+    font-size: 14px;
+}
+.ng-ac-tracker .ng-ac-icon {
+    position: relative;
+    z-index: 1;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+    border-radius: 50%;
+    background: #f8eff1;
+    box-shadow: 0 0 0 4px white;
+}
+.ng-ac-tracker li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 18px;
+    inset-inline-start: 50%;
+    width: 100%;
+    height: 2px;
+    background: #c594a2;
+}
+.ng-ac .ng-ac-tracker-last { font-weight: 730; }
+.ng-ac-tracker-last .ng-ac-icon { color: white; background: var(--ng-wine, #802640); }
+.ng-ac-order-brief { padding-top: 15px; margin-top: 15px; border-top: 1px solid var(--ng-line, #eee7e5); }
+.ng-ac-thumbs { display: flex; gap: 6px; }
+.ng-ac-thumbs img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--ng-rose, #faf3f3); }
+.ng-ac-total { font-weight: 650; }
+.ng-ac-total small { display: block; font-weight: 450; }
+.ng-ac-order-actions { margin-inline-start: auto; }
+.ng-ac .ng-ac-order-actions .view {
+    background: var(--ng-rose, #faf3f3);
+    color: var(--ng-wine, #802640);
+}
+.ng-ac .ng-ac-order-actions .view:hover { background: #f5e6ec; }
+.ng-ac-partial, .ng-ac-tracking, .ng-ac-order-extension {
+    border-radius: 12px;
+    background: #fbf6f1;
+    padding: 10px 14px;
+    margin-top: 10px;
+}
+.ng-ac-tracking bdi { color: var(--ng-wine, #802640); }
+.ng-ac-pagination { display: flex; gap: 10px; flex-wrap: wrap; margin-block: 16px; }
+.ng-ac-receipt, .ng-ac-notes { margin-top: 15px; }
+.ng-ac-receipt :is(h2, h3), .ng-ac-notes h2 { font-size: 17px; margin-bottom: 10px; }
+.ng-ac-receipt .woocommerce-table--order-details td,
+.ng-ac-receipt .woocommerce-table--order-details th { text-align: start; white-space: normal; }
+.ng-ac-receipt .woocommerce-table--order-details .amount { white-space: normal; }
+.ng-ac-profile h2 { font-size: 18px; margin-bottom: 15px; }
+.ng-ac-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid var(--ng-line, #eee7e5);
+}
+.ng-ac-profile-row > div { min-width: 0; }
+.ng-ac-profile-row h3 { margin-bottom: 3px; font-weight: 520; font-size: 13px; color: var(--ng-muted, #786e70); }
+.ng-ac-profile-row bdi { font-weight: 650; }
+.ng-ac-profile-row .ng-ac-link { margin-inline-start: auto; min-width: 44px; justify-content: center; }
+.ng-ac-field-icon { width: 45px; height: 45px; border-radius: 13px; background: #faf5f2; color: #8a5353; }
+.ng-ac-muted { color: var(--ng-muted, #786e70); font-size: 13px; }
+.ng-ac-protect {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    border-radius: 13px;
+    margin-top: 5px;
+    padding: 12px 14px;
+    background: #fbf6f1;
+    color: #674c43;
+    font-size: 13px;
+}
+.ng-ac-protect p { margin: 0; }
+.ng-ac .ng-ac-form-title { margin: 22px 0 10px; font-size: 17px; }
+.ng-ac-editor summary { cursor:pointer; padding: 14px; margin-block: 14px; color:var(--ng-wine); }
+.ng-ac-editor summary .ng-ac-form-title { display:inline; margin:0; color:inherit; font-size:15px; }
+.ng-ac :is(#ng-ac-details-form, #account_email) { scroll-margin-block: 65px; }
+.ng-ac .woocommerce-MyAccount-content :is(.edit-account, .woocommerce-Address, .woocommerce-address-fields) {
+    padding: clamp(14px, 2vw, 23px);
+    border: 1px solid var(--ng-line, #eee7e5);
+    border-radius: 16px;
+    background: white;
+}
+.ng-ac .woocommerce-MyAccount-content :is(.edit-account, .woocommerce-address-fields) select,
+.ng-ac .woocommerce-MyAccount-content :is(.edit-account, .woocommerce-address-fields) input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"]),
+.ng-ac-auth-box .account-container input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"]) {
+    min-height: 46px;
+    border: 1px solid #ded5d2;
+    border-radius: 11px;
+    box-shadow: none;
+    font-size: 16px;
+}
+.ng-ac :is(input[type="email"], input[type="tel"], input[type="password"]) { direction: ltr; text-align: start; }
+
+.ng-ac-auth-scene { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 100vh; min-height: 100dvh; background: white; }
+.ng-ac-auth-visual {
+    position: relative;
+    grid-area: 1 / 2;
+    margin: 20px 0 20px 20px;
+    border-radius: 27px;
+    background: #ead9c8;
+    overflow: hidden;
+}
+.ng-ac-auth-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+.ng-ac-auth-shell {
+    position: relative;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 90px 30px 60px;
+    min-width: 0;
+}
+.ng-ac-auth-top { position: absolute; display: flex; justify-content: space-between; gap: 5px; inset: 26px 6% auto; }
+.ng-ac-auth-top a { font-size: 13px; }
+.ng-ac-auth-top .ng-ac-icon { width: 18px; height: 18px; }
+.ng-ac-auth-box { width: min(390px, 100%); min-width: 0; }
+.ng-ac-auth-box .my-account-header .page-title-inner { min-height: 0; padding: 8px; }
+.ng-ac-auth-box .my-account-header .social-button { font-size: 13px; }
+.ng-ac-auth-logo { display: block; width: 148px; margin: 0 auto 38px; }
+.ng-ac-auth-logo img { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; }
+.ng-ac :is(.ng-ac-panel-title,.ng-ac-section-title,.ng-ac-order-meta) :is(h1,h2) { width:auto; }
+.ng-site .ng-ac-saved-heart .ng-icon { fill: currentColor; }
+.ng-site .ng-ac-layout {max-width: min(91vw,1280px);padding-inline:0}
+.ng-ac-auth-lead { margin-bottom: 20px; }
+.ng-ac-auth-lead h1 { font-size: clamp(22px, 3vw, 27px); font-weight: 790; }
+.ng-ac-auth-lead p { margin: 7px 0 0; color: var(--ng-muted, #786e70); font-size: 14px; }
+.ng-ac-auth-box .lightbox-inner,
+.ng-ac-auth-box .account-container > .row { padding: 0; margin: 0; width: 100%; }
+.ng-ac-auth-box .account-container :is(.col-1, .col-2) { border: 0; padding: 0; max-width: none; width: 100%; flex: 0 0 100%; }
+.ng-ac-auth-login #customer_login > .col-2,
+.ng-ac-auth-register #customer_login > .col-1,
+.ng-ac-auth-box .account-container :is(.account-login-inner, .account-register-inner) > h2 { display: none; }
+.ng-ac-auth-box .account-container form { margin: 0; }
+.ng-ac-auth-box :is(#username, #reg_email, #reg_username, input[type="password"], input[type="tel"]) { direction: ltr; text-align: start; }
+.ng-ac-auth-box .account-container button.button { width: 100%; min-height: 50px; }
+.ng-ac-auth-box .woocommerce-form-login__rememberme { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.ng-ac-auth-box .woocommerce-form-login__rememberme input { margin: 0; }
+.ng-ac-auth-switch { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 7px; margin: 8px 0 0; font-size: 14px; color: var(--ng-muted, #786e70); }
+.ng-ac-auth-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ng-wine, #802640); font-weight: 680; }
+.ng-ac-auth-box :is(.digits_ui, .digits_form_shortcode_render, .digits_embed-form) { width: 100%; max-width: 100%; min-width: 0; }
+.ng-ac-auth-box :is(.digits_ui, .digits_form_shortcode_render) input:not([type="hidden"]) { max-width: 100%; }
+
+.ng-ac-dialog:not([open]) { display: none; }
+.ng-ac-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 560px);
+    max-width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: 0 auto;
+    padding: 15px 16px calc(15px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: white;
+    color: var(--ng-ink, #302327);
+}
+.ng-ac-dialog::backdrop { background: #2d172474; }
+.ng-ac-dialog .ng-ac-navigation { border: 0; box-shadow: none; padding: 0; }
+.ng-ac-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ng-ac-dialog-head h2 { font-size: 17px; }
+.ng-ac-dialog-head form, .ng-ac-dialog-head button { margin: 0; }
+.ng-ac-dialog-head button { padding: 0 8px; border: 0; background: transparent; letter-spacing: normal; }
+@media (max-width: 849px) {
+    .ng-ac-mobile-top {
+        position: sticky;
+        z-index: 6;
+        top: var(--ng-sticky-top, 0px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: calc(4px + env(safe-area-inset-top, 0px)) 10px 4px;
+        background: white;
+        border-bottom: 1px solid var(--ng-line, #eee7e5);
+    }
+    .ng-ac-mobile-top a { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--ng-ink, #302327); }
+    .ng-site .ng-ac-layout { max-width:none;display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 14px 14px 24px; }
+    .ng-ac-layout > .ng-ac-main { order: -1; }
+    .ng-ac-menu-ready .ng-ac-layout > .ng-ac-navigation { display: none; }
+    .ng-ac-layout > .ng-ac-navigation { scroll-margin-block-start: 65px; }
+    .ng-ac .ng-ac-hello { min-height: clamp(102px, 17vw, 142px); padding: 13px 17px; border-radius: 16px; }
+    .ng-ac-hello img { width: 95%; object-position: 0 center; }
+    .ng-ac-hello::before { background: linear-gradient(90deg, transparent 8%, #f8eadd 55%, #f9eee4); }
+    .ng-ac-hello p { font-size: 13px; margin-top: 3px; }
+    .ng-ac-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; margin-top: 14px; }
+    .ng-ac-quick a { display: grid; justify-items: center; align-content: start; gap: 5px; color: var(--ng-ink, #302327); font-size: 12px; text-align: center; }
+    .ng-ac-quick .ng-ac-icon { width: 43px; height: 43px; padding: 11px; border-radius: 14px; background: #f6ebee; color: var(--ng-wine, #802640); }
+    .ng-ac-section-title { margin: 12px 0 5px; }
+    .ng-ac-panel-title { margin-bottom: 8px; }
+    .ng-ac-extra { display: grid; margin: 15px 0 0; }
+    .ng-ac-extra li a { border-bottom: 1px solid var(--ng-line, #eee7e5); padding-inline: 5px; }
+    .ng-ac-extra .ng-ac-icon:last-child { margin-inline-start: auto; }
+    .ng-ac-card { border-radius: 16px; }
+    .ng-ac-saved-image { border-radius: 15px 15px 0 0; }
+    .ng-ac-order, .ng-ac-receipt, .ng-ac-notes, .ng-ac-profile { padding: 14px; }
+    .ng-ac-order-summary, .ng-ac-order-meta, .ng-ac-order-brief, .ng-ac-order-actions { gap: 7px 9px; }
+    .ng-ac-order-meta h2, .ng-ac-total { font-size: 14px; }
+    .ng-ac-order-meta time, .ng-ac-total small { font-size: 12px; }
+    .ng-ac-order-meta h2 + time { padding-inline-start: 8px; }
+    .ng-ac-status { font-size: 12px; padding-inline: 8px; }
+    .ng-ac .ng-ac-tracker { margin-block: 16px; }
+    .ng-ac .ng-ac-tracker li { font-size: 12px; }
+    .ng-ac-tracker .ng-ac-icon { width: 32px; height: 32px; padding: 7px; }
+    .ng-ac-tracker li:not(:last-child)::after { inset-block-start: 15px; }
+    .ng-ac-thumbs { gap: 0; }
+    .ng-ac-thumbs img { width: 41px; height: 41px; border: 2px solid white; }
+    .ng-ac-thumbs img + img { margin-inline-start: -8px; }
+    .ng-ac-order-actions .button, .ng-ac-order-actions .ng-ac-button { padding-inline: 9px; font-size: 12px; }
+    .ng-ac-field-icon { width: 36px; height: 36px; }
+    .ng-ac-profile-row { gap: 8px; }
+    .ng-ac-profile-row .ng-ac-link span:not(.ng-ac-icon) { display: none; }
+    .ng-ac-auth-scene { position: relative; display: flex; flex-direction: column; }
+    .ng-ac-auth-visual { flex: 0 0 auto; margin: 0; border-radius: 0; height: clamp(166px, 29dvh, 310px); }
+    .ng-ac-auth-visual img { object-position: center 63%; }
+    .ng-ac-auth-shell {
+        z-index: 1;
+        position: static;
+        flex: 1;
+        justify-content: flex-start;
+        margin-top: -22px;
+        border-radius: 26px 26px 0 0;
+        padding: 0 clamp(16px, 6vw, 26px) calc(25px + env(safe-area-inset-bottom, 0px));
+        background: white;
+    }
+    .ng-ac-auth-top { inset: calc(8px + env(safe-area-inset-top, 0px)) 12px auto; }
+    .ng-ac-auth-top a { background: #fffffff5; border-radius: 25px; padding: 0 11px; font-size: 12px; }
+    .ng-ac-auth-logo { width: 108px; margin: 18px auto 13px; }
+}
+@media (max-width: 599px) {
+    .ng-ac ul.ng-ac-saved { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

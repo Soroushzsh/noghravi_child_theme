@@ -1,0 +1,367 @@
+/* Enhance the existing WooCommerce controls; they remain usable without this file. */
+(() => {
+	'use strict';
+
+	const normalizeAmount = (value) => value.trim()
+		.replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) & 15))
+		.replace(/٫/g, '.')
+		.replace(/٬/g, ',')
+		.replace(/^(?=\d{1,3}(?:,\d{3})+(?:\.\d*)?$)[\d,]+/, (group) => group.replace(/,/g, ''));
+
+	function enhanceFilters() {
+		const form = document.querySelector('.ng-catalog-toolbar .ng-filter-form');
+		if (!form) return;
+
+		// WooCommerce supplies the ordering markup, options and change handler.
+		// Set its destination to the unpaginated route when already on /page/2/.
+		const ordering = form.closest('.ng-catalog-toolbar').querySelector('.woocommerce-ordering');
+		if (ordering) ordering.action = form.action;
+
+		const min = form.elements.namedItem('min_price');
+		const max = form.elements.namedItem('max_price');
+		const fields = [min, max];
+		form.addEventListener('input', () => fields.forEach((field) => field.setCustomValidity('')));
+		form.addEventListener('formdata', ({ formData }) => {
+			// Older WooCommerce filter implementations may interpret a blank maximum as zero.
+			fields.forEach((field) => {
+				if (!field.value) formData.delete(field.name);
+			});
+		});
+		form.addEventListener('submit', (event) => {
+			for (const field of fields) {
+				field.value = normalizeAmount(field.value);
+				if (field.value && !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(field.value)) {
+					event.preventDefault();
+					field.setCustomValidity('قیمت را به‌صورت عدد وارد کنید.');
+					field.reportValidity();
+					return;
+				}
+			}
+			if (min.value && max.value && Number(min.value) > Number(max.value)) {
+				event.preventDefault();
+				max.setCustomValidity('بیشترین قیمت باید برابر یا بیشتر از کمترین قیمت باشد.');
+				max.reportValidity();
+			}
+		});
+	}
+
+	const isVisible = (element) => element.getClientRects().length > 0
+		&& getComputedStyle(element).visibility === 'visible';
+
+	function enhanceProductCartNotice() {
+		const main = document.querySelector('#main');
+		if (!main) return;
+
+		const basket = document.querySelector('.ng-product-basket[href]');
+		const cartURL = (href) => {
+			if (!href) return null;
+			try {
+				const url = new URL(href, document.baseURI);
+				if (url.origin === location.origin && /^https?:$/.test(url.protocol)) {
+					return url.pathname.replace(/\/+$/, '') + url.search;
+				}
+			} catch {
+				// Leave notices with invalid destinations inline.
+			}
+			return null;
+		};
+		const cartHref = basket?.href || window.wc_add_to_cart_params?.cart_url || '';
+		const cart = cartURL(cartHref);
+		const scope = main.closest('#wrapper') || document.body;
+		const seen = new WeakSet();
+		let dismissCurrent;
+
+		const showNotice = (confirmedAjax = false) => {
+			const matches = [];
+			// Flatsome calls wc_print_notices on flatsome_after_header BEFORE #main.
+			for (const notice of scope.querySelectorAll('.woocommerce-message:not(.ng-cart-popup)')) {
+				if (seen.has(notice)) continue;
+				seen.add(notice);
+				if (notice.matches('.woocommerce-error, .woocommerce-info') || !isVisible(notice)) continue;
+
+				const link = notice.querySelector('.message-container a.button.wc-forward[href]');
+				if (!link?.getAttribute('href')?.trim()) continue;
+				const destination = cartURL(link.href);
+				if (destination === null || (cart !== null && destination !== cart)) continue;
+
+				const container = link.closest('.message-container');
+				if (notice.querySelectorAll('a, button, input, select, textarea, [role="button"]').length !== 1) continue;
+				const copy = container.cloneNode(true);
+				copy.querySelector('a.button.wc-forward[href]').remove();
+				const text = copy.textContent.trim();
+				// A cart link alone isn't proof of an add (e.g. custom informational notices).
+				const message = text.replace(/[\s‌]+/g, ' ');
+				if (link.classList.contains('ng-cart-success-link')
+					|| /\b(?:has|have) been added to your cart\b/i.test(message)
+					|| /به سبد(?: خرید(?:تان)?)?(?: شما)? (?:اضافه|افزوده) (?:شد|گردید)/.test(message)) {
+					matches.push({ notice, container, link, text });
+				}
+			}
+			// Flatsome's AJAX extension only inserts error HTML, not success HTML.
+			// Only a confirmed event on the current form can create this fallback.
+			if (!matches.length && confirmedAjax && cart !== null) {
+				const notice = document.createElement('div');
+				notice.className = 'woocommerce-message';
+				const container = document.createElement('div');
+				container.className = 'message-container';
+				const link = document.createElement('a');
+				link.className = 'button wc-forward';
+				link.href = cartHref;
+				matches.push({ notice, container, link, text: 'محصول به سبد خرید شما اضافه شد.' });
+			}
+			// Don't guess which notice to promote if extensions supplied more than one candidate.
+			if (matches.length !== 1) return;
+
+			dismissCurrent?.();
+			const { notice, container, link, text } = matches[0];
+			const wrapper = notice.parentElement;
+			const status = document.createElement('p');
+			status.className = 'ng-cart-popup-status';
+			status.setAttribute('role', 'status');
+			status.setAttribute('dir', 'auto');
+
+			const close = document.createElement('button');
+			close.type = 'button';
+			close.className = 'ng-cart-popup-close';
+			close.setAttribute('aria-label', 'بستن پیام افزودن به سبد خرید');
+			close.textContent = '×';
+			link.textContent = 'مشاهده سبد خرید';
+			link.removeAttribute('aria-label');
+
+			// Keep the real Woo link (and its href/handlers), but announce only the message text.
+			notice.classList.add('ng-cart-popup');
+			notice.setAttribute('dir', 'rtl');
+			notice.removeAttribute('role');
+			notice.removeAttribute('aria-live');
+			container.removeAttribute('role');
+			container.removeAttribute('aria-live');
+			container.replaceChildren(status, link, close);
+			notice.replaceChildren(container);
+			document.body.append(notice);
+			if (wrapper?.matches('.woocommerce-notices-wrapper') && !wrapper.children.length && !wrapper.textContent.trim()) {
+				for (const node of [...wrapper.childNodes]) {
+					if (node.nodeType === Node.TEXT_NODE) node.remove();
+				}
+				wrapper.classList.add('ng-cart-popup-empty');
+			}
+
+			const chrome = ['#wpadminbar', '#header', '#header .header-wrapper', '.ng-product-subhead']
+				.map((selector) => document.querySelector(selector)).filter(Boolean);
+			let frame = 0;
+			const position = () => {
+				frame = 0;
+				let bottom = 0;
+				for (const bar of chrome) {
+					const rect = bar.getBoundingClientRect();
+					if (rect.height && (!bar.matches('.ng-product-subhead') || rect.top <= bottom + 2)) {
+						bottom = Math.max(bottom, rect.bottom);
+					}
+				}
+				notice.style.setProperty('--ng-cart-popup-top', `${Math.ceil(bottom)}px`);
+			};
+			const reposition = () => {
+				if (!frame) frame = requestAnimationFrame(position);
+			};
+			position();
+			window.addEventListener('scroll', reposition, { passive: true });
+			window.addEventListener('resize', reposition);
+			const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(reposition) : null;
+			if (resizeObserver) chrome.forEach((bar) => resizeObserver.observe(bar));
+
+			// Announce after insertion even when the browser throttles animation frames.
+			const announcement = setTimeout(() => { status.textContent = text; }, 0);
+			let remaining = 7000;
+			let timer = null;
+			let started;
+			let hovered = notice.matches(':hover') && window.matchMedia('(any-hover: hover)').matches;
+			let focused = notice.contains(document.activeElement);
+			let previousFocus = document.activeElement;
+			const updateTimer = () => {
+				if (dismissCurrent !== dismiss) return;
+				if (hovered || focused) {
+					if (timer !== null) {
+						clearTimeout(timer);
+						remaining -= performance.now() - started;
+						timer = null;
+					}
+				} else if (timer === null) {
+					started = performance.now();
+					timer = setTimeout(dismiss, Math.max(0, remaining));
+				}
+			};
+			const escape = (event) => {
+				if (event.key === 'Escape' && !event.defaultPrevented) dismiss();
+			};
+			function dismiss() {
+				if (dismissCurrent !== dismiss) return;
+				dismissCurrent = null;
+				const restore = notice.contains(document.activeElement) && previousFocus instanceof HTMLElement;
+				clearTimeout(timer);
+				cancelAnimationFrame(frame);
+				clearTimeout(announcement);
+				resizeObserver?.disconnect();
+				window.removeEventListener('scroll', reposition);
+				window.removeEventListener('resize', reposition);
+				document.removeEventListener('keydown', escape);
+				notice.remove();
+				if (restore && previousFocus !== document.body && previousFocus.isConnected) {
+					previousFocus.focus({ preventScroll: true });
+				}
+			}
+			dismissCurrent = dismiss;
+			close.addEventListener('click', dismiss);
+			document.addEventListener('keydown', escape);
+			notice.addEventListener('pointerenter', ({ pointerType }) => {
+				if (pointerType === 'touch') return;
+				hovered = true;
+				updateTimer();
+			});
+			notice.addEventListener('pointerleave', ({ pointerType }) => {
+				if (pointerType === 'touch') return;
+				hovered = false;
+				updateTimer();
+			});
+			notice.addEventListener('focusin', ({ relatedTarget }) => {
+				if (relatedTarget && !notice.contains(relatedTarget)) previousFocus = relatedTarget;
+				focused = true;
+				updateTimer();
+			});
+			notice.addEventListener('focusout', ({ relatedTarget }) => {
+				focused = notice.contains(relatedTarget);
+				updateTimer();
+			});
+			updateTimer();
+		};
+
+		showNotice(); // Default Woo flow: the successful POST reloads the product page.
+		const form = main.querySelector('.product-main form.cart, .product-summary form.cart, .entry-summary form.cart');
+		if (window.jQuery && form) {
+			window.jQuery(document.body).on('added_to_cart.ngCommerceNotice', (event, fragments, cartHash, $button) => {
+				const button = $button?.[0];
+				if (button instanceof HTMLElement && button.matches('.single_add_to_cart_button') && button.closest('form.cart') === form) {
+					requestAnimationFrame(() => showNotice(true));
+				}
+			});
+		}
+	}
+
+	function enhanceProduct() {
+		// Woo updates the bounds before this event bubbles. Don't carry a
+		// higher minimum over when switching back to a single-unit option.
+		if (window.jQuery) {
+			window.jQuery(document).on('found_variation.ngCommerce', 'form.variations_form', function () {
+				const qty = this.querySelector('input.ng-product-quantity');
+				if (!qty) return;
+				const min = Number(qty.min), max = Number(qty.max);
+				const value = min > 0 ? min : (max > 0 && max < 1 ? max : 1);
+				if (Number(qty.value) !== value) window.jQuery(qty).val(value).trigger('change');
+			});
+		}
+		const nativeSubmit = document.querySelector('.product-main form.cart button.single_add_to_cart_button');
+		const bag = document.querySelector('.ng-mobile-buy .ng-i-bag');
+		if (nativeSubmit && bag && !nativeSubmit.querySelector('svg,i')) nativeSubmit.prepend(bag.cloneNode(true));
+		const mobile = window.matchMedia('(max-width: 849px)');
+		const slot = document.querySelector('.ng-product-subhead-wishlist');
+		const galleryWish = document.querySelector('.product-gallery .ng-commerce-wishlist, .product-main .woocommerce-product-gallery .ng-commerce-wishlist');
+		if (slot && galleryWish) {
+			// Move the same YITH control and handlers, never render a second instance.
+			const origin = galleryWish.parentElement;
+			const anchor = document.createComment('Noghravi wishlist position');
+			origin.insertBefore(anchor, galleryWish);
+			const positionWishlist = () => {
+				if (mobile.matches) slot.append(galleryWish);
+				else anchor.after(galleryWish);
+			};
+			positionWishlist();
+			mobile.addEventListener('change', positionWishlist);
+		}
+
+		const bar = document.querySelector('.ng-mobile-buy');
+		if (!bar || !('IntersectionObserver' in window)) return;
+
+		const product = bar.closest('.product');
+		const form = product && product.querySelector('.product-main form.cart, .product-summary form.cart, .entry-summary form.cart');
+		const nativeButton = form && form.querySelector('button.single_add_to_cart_button[type="submit"]');
+		if (!nativeButton) return;
+
+		const button = bar.querySelector('.ng-mobile-buy-button');
+		const label = bar.querySelector('.ng-mobile-buy-label');
+		const base = bar.querySelector('.ng-mobile-buy-base');
+		const variation = bar.querySelector('.ng-mobile-buy-variation');
+		const variable = bar.dataset.type === 'variable';
+		const controls = () => Array.from(form.querySelectorAll('input:not([type="hidden"]), select, textarea, button, [contenteditable="true"]'))
+			.filter((control) => control !== nativeButton && !control.disabled && isVisible(control));
+		const canBuyDirect = () => !variable && controls().length === 0;
+		let formInView = true;
+
+		const update = () => {
+			const direct = canBuyDirect();
+			label.textContent = variable ? 'انتخاب گزینه‌ها' : direct ? 'افزودن به سبد' : 'گزینه‌های خرید';
+			button.disabled = direct && (nativeButton.disabled || nativeButton.classList.contains('disabled') ||
+				nativeButton.classList.contains('loading') || nativeButton.getAttribute('aria-disabled') === 'true');
+			const available = isVisible(nativeButton) || (variable && controls().length > 0);
+			bar.hidden = !mobile.matches || formInView || !available;
+			document.body.classList.toggle('ng-mobile-buy-visible', !bar.hidden);
+		};
+
+		button.addEventListener('click', () => {
+			if (canBuyDirect()) {
+				nativeButton.click();
+				return;
+			}
+			const available = controls();
+			const target = available.find((control) => control.matches('select, input:not([type="button"]):not([type="submit"]), textarea'))
+				|| available[0] || nativeButton;
+			target.focus({ preventScroll: true });
+			target.scrollIntoView({ block: 'center' });
+		});
+
+		new IntersectionObserver(([entry]) => {
+			formInView = entry.isIntersecting;
+			update();
+		}, { rootMargin: '0px 0px -84px 0px' }).observe(form);
+
+		new MutationObserver(() => {
+			if (variable) {
+				const price = form.querySelector('.woocommerce-variation-price > .price');
+				const markup = price ? price.innerHTML : '';
+				if (variation.innerHTML !== markup) variation.innerHTML = markup;
+				variation.hidden = !markup;
+				base.hidden = !!markup;
+			}
+			update();
+		}).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'aria-disabled', 'hidden', 'type'] });
+
+		mobile.addEventListener('change', update);
+		document.addEventListener('focusin', ({ target }) => {
+			if (bar.hidden || bar.contains(target) || target.closest('.ng-cart-popup')) return;
+			const bounds = bar.getBoundingClientRect();
+			const focus = target.getBoundingClientRect();
+			if (focus.top < window.innerHeight && focus.bottom > bounds.top) {
+				target.scrollIntoView({ block: 'center' });
+			}
+		});
+	}
+
+	function ready() {
+		if (!document.body.classList.contains('ng-site')) return;
+		// In YITH PHP-template mode some responses update the count but omit
+		// the table fragment. Re-read the canonical list, never replay a POST.
+		if (window.jQuery && document.querySelector('.cart.wishlist_table')) {
+			window.jQuery('body').on('removed_from_wishlist.ng', (event, link, row) => {
+				const item = row?.[0];
+				if (item?.isConnected && item.closest('.cart.wishlist_table') && !location.search) {
+					location.replace(location.href.split('#')[0]);
+				}
+			});
+		}
+		enhanceFilters();
+		if (document.body.classList.contains('single-product')) {
+			enhanceProductCartNotice();
+			enhanceProduct();
+		}
+	}
+
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
+	else ready();
+})();
