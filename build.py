@@ -68,7 +68,7 @@ diff.write_text("Baseline flatsome-child/ → noghravi-child/. Unchanged files o
 artifacts.append(diff)
 docs = dist / "noghravi-handoff.zip"
 with zipfile.ZipFile(docs, "w") as archive:
-    for name in ("docs", "builder", "tests", "evidence", "README.md", "build.py"):
+    for name in ("docs", "builder", "tests", "evidence", "README.md", "HANDOFF.md", "build.py", "package_theme.py"):
         folder = root / name
         for f in sorted(folder.rglob("*") if folder.is_dir() else [folder]):
             if f.is_file() and not f.is_symlink() and f.suffix in (".png", ".jpg", ".md", ".txt", ".json", ".php", ".py", ".cjs", ".html"):
