@@ -5,6 +5,38 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Name the main landmark of the full-width Builder storefront without changing
+// the saved page, duplicate headings on other templates or campaign copy.
+add_filter( 'the_content', static function ( $content ) {
+	if ( false === strpos( $content, 'ng-home' ) || ! is_front_page()
+		|| ! is_main_query() || ! in_the_loop() || ! is_page_template( 'page-blank.php' )
+		|| is_admin() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+		|| ( function_exists( 'ux_builder_is_active' ) && ux_builder_is_active() )
+		|| preg_match( '/<h1(?:\s|>)/i', $content ) ) {
+		return $content;
+	}
+	$name = trim( get_bloginfo( 'name' ) );
+	if ( '' === $name || ! ng_storefront_has_class( $content, 'ng-home' ) ) {
+		return $content;
+	}
+	return '<h1 class="screen-reader-text">' . esc_html( $name ) . '</h1>' . $content;
+}, 25 );
+
+// Each viewport has its own Builder slider. Keep the hidden row lazy: priority
+// is a hint for the first image once the browser actually selects that row.
+add_filter( 'do_shortcode_tag', static function ( $html, $tag, $attrs ) {
+	if ( 'ux_slider' !== $tag || empty( $attrs['class'] )
+		|| ! in_array( 'ng-hero-slider', preg_split( '/\s+/', $attrs['class'] ), true ) ) {
+		return $html;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( $tags->next_tag( array( 'tag_name' => 'img', 'class_name' => 'bg' ) )
+		&& 'lazy' === $tags->get_attribute( 'loading' ) && ! $tags->get_attribute( 'fetchpriority' ) ) {
+		$tags->set_attribute( 'fetchpriority', 'high' );
+	}
+	return $tags->get_updated_html();
+}, 15, 3 );
+
 add_action( 'wp_enqueue_scripts', static function () {
 	if ( ng_commerce_is_catalog() ) {
 		$base    = get_stylesheet_directory_uri() . '/assets/ng/filters.';
@@ -55,7 +87,36 @@ add_action( 'template_redirect', static function () {
 		return;
 	}
 	add_filter( 'wc_price_args', 'ng_display_price_groups', 99 );
+	if ( is_search() && 'product' === get_query_var( 'post_type' ) ) {
+		add_filter( 'gettext_flatsome', 'ng_search_result_label', 20, 2 );
+	}
 } );
+
+function ng_search_result_label( $translated, $source ) {
+	// Respect a translation supplied by the site or a later parent release.
+	if ( $translated !== $source ) {
+		return $translated;
+	}
+	$labels = array(
+		'Pages found' => 'برگه‌های یافت‌شده',
+		'Posts found' => 'نوشته‌های یافت‌شده',
+	);
+	return $labels[ $source ] ?? $translated;
+}
+
+// The parent hides its H1 when the merchant selects breadcrumbs only.
+// Retain the chosen layout and provide the page name to screen readers.
+add_action( 'flatsome_category_title', static function () {
+	if ( ! ng_commerce_is_catalog() || get_theme_mod( 'category_show_title', 0 )
+		|| ( is_shop() && get_theme_mod( 'html_shop_page_content', '' ) )
+		|| false === has_action( 'flatsome_category_title', 'flatsome_category_title' ) ) {
+		return;
+	}
+	$title = trim( wp_strip_all_tags( woocommerce_page_title( false ) ) );
+	if ( '' !== $title ) {
+		echo '<h1 class="screen-reader-text">' . esc_html( $title ) . '</h1>';
+	}
+}, 2 );
 
 function ng_display_price_groups( $args ) {
 	if ( empty( $args['in_span'] ) || ! isset( $args['decimal_separator'], $args['thousand_separator'] ) ) {

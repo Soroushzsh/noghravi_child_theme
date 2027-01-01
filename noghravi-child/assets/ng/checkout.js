@@ -136,6 +136,16 @@
         if (window.jQuery) {
             // WooCommerce and shipping plugins can also trigger jQuery-only changes.
             window.jQuery(form).on('change', fields, schedule);
+            // Classic Woo scrolls to the refreshed notices. Keep keyboard users
+            // at the same summary without competing with its scroll or a gateway.
+            window.jQuery(document.body).on('checkout_error.ngCheckout', () => {
+                const summary = form.querySelector('.woocommerce-NoticeGroup-checkout .woocommerce-error');
+                const active = document.activeElement;
+                if (!summary?.getClientRects().length || (active !== document.body &&
+                    !active?.matches('#place_order, [name="woocommerce_checkout_place_order"]'))) return;
+                if (!summary.hasAttribute('tabindex')) summary.tabIndex = -1;
+                summary.focus({ preventScroll: true });
+            });
         } else {
             form.addEventListener('change', event => {
                 if (event.target.matches(fields)) schedule();

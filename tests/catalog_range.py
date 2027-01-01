@@ -58,7 +58,7 @@ const set = (el, value) => { el.value = value; input(el); };
 // Exercise the shared range input path; this harness cannot send trusted key or touch events.
 low.stepUp();
 input(low);
-check(min.value === '10000010' && !max.value, 'range input writes only its own bound');
+check(min.value === '۱۰٬۰۰۰٬۰۱۰' && !max.value, 'range input writes only its own bound');
 check([...new FormData(form).keys()].join(',') === 'min_price,max_price', 'no extra named controls');
 check(!low.hasAttribute('name') && !high.hasAttribute('name'), 'unnamed range inputs');
 
@@ -66,13 +66,13 @@ set(min, '۱۷٬۵۰۰٬۰۰۰٫۰۰۰۰۰۰۰۰۰۰۱');
 check(min.value === '۱۷٬۵۰۰٬۰۰۰٫۰۰۰۰۰۰۰۰۰۰۱' && low.value === '17500000'
     && range.style.getPropertyValue('--low') === '50%', 'grouped manual minimum projects without mutation');
 set(high, '16000000');
-check(max.value === '17500010' && min.value === '۱۷٬۵۰۰٬۰۰۰٫۰۰۰۰۰۰۰۰۰۰۱',
+check(max.value === '۱۷٬۵۰۰٬۰۱۰' && min.value === '۱۷٬۵۰۰٬۰۰۰٫۰۰۰۰۰۰۰۰۰۰۱',
     'upper slider respects tiny fractional part without rounding manual text');
 check(high.getAttribute('aria-valuetext') === '۱۷٬۵۰۰٬۰۱۰', 'accessible value updates');
 
 set(max, '۱۸٬۰۰۰٬۰۰۹٫۹');
 set(low, '19000000');
-check(min.value === '18000000' && max.value === '۱۸٬۰۰۰٬۰۰۹٫۹' && high.value === '18000010',
+check(min.value === '۱۸٬۰۰۰٬۰۰۰' && max.value === '۱۸٬۰۰۰٬۰۰۹٫۹' && high.value === '18000010',
     'lower slider cannot cross precise manual maximum');
 set(min, '');
 check(!min.value && low.value === '10000000', 'cleared manual minimum remains unset');

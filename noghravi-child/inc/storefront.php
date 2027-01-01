@@ -179,14 +179,89 @@ add_filter( 'body_class', function ( $classes ) {
 	return $classes;
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
+function ng_storefront_enqueue_asset( $type, $file ) {
 	$version = wp_get_theme()->get( 'Version' );
 	$base    = get_stylesheet_directory_uri() . '/assets/ng/';
-	foreach ( array( 'store', 'home', 'commerce', 'account' ) as $file ) {
+	if ( 'style' === $type ) {
 		wp_enqueue_style( 'ng-' . $file, $base . $file . '.css', array( 'flatsome-main' ), $version );
-		if ( file_exists( __DIR__ . '/../assets/ng/' . $file . '.js' ) ) {
-			wp_enqueue_script( 'ng-' . $file, $base . $file . '.js', array( 'jquery' ), $version, true );
+	} else {
+		wp_enqueue_script( 'ng-' . $file, $base . $file . '.js', array( 'jquery' ), $version, true );
+	}
+}
+
+function ng_storefront_asset_queued( $type, $file ) {
+	$handle = 'ng-' . $file;
+	return 'style' === $type
+		? wp_style_is( $handle ) || wp_style_is( $handle, 'done' )
+		: wp_script_is( $handle ) || wp_script_is( $handle, 'done' );
+}
+
+function ng_storefront_home_assets() {
+	if ( ng_storefront_asset_queued( 'style', 'home' ) ) {
+		return;
+	}
+	ng_storefront_enqueue_asset( 'style', 'home' );
+	$icons = array();
+	foreach ( array( 'spark', 'gem', 'fire', 'truck', 'gift', 'headset' ) as $icon ) {
+		$icons[ $icon ] = ng_icon( $icon );
+	}
+	wp_localize_script( 'ng-store', 'ngOrnaments', $icons );
+}
+
+function ng_storefront_has_class( $html, $class ) {
+	if ( ! is_string( $html ) || false === strpos( $html, $class ) ) {
+		return false;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	return $tags->next_tag( array( 'class_name' => $class ) );
+}
+
+function ng_storefront_has_home_source( $content ) {
+	if ( false === strpos( $content, 'ng-home' ) ) {
+		return false;
+	}
+	// The shipped Builder layout starts with a section. Find it before wp_head
+	// without running any shortcode or looking up referenced UX Blocks.
+	preg_match_all( '~(?<!\[)\[section\s+([^\]]*)\]~', $content, $sections );
+	foreach ( $sections[1] as $section ) {
+		$attrs = shortcode_parse_atts( $section );
+		if ( in_array( 'ng-home', preg_split( '/\s+/', $attrs['class'] ?? '' ), true ) ) {
+			return true;
 		}
+	}
+	return ng_storefront_has_class( $content, 'ng-home' );
+}
+
+add_action( 'wp_enqueue_scripts', function () {
+	ng_storefront_enqueue_asset( 'style', 'store' );
+	ng_storefront_enqueue_asset( 'script', 'store' );
+
+	$content = get_queried_object()->post_content ?? '';
+	$shop    = function_exists( 'is_shop' ) && is_shop();
+	$preview = is_customize_preview() || is_preview()
+		|| isset( $_GET['uxb_iframe'] ) || isset( $_GET['uxb_mode'] ) || isset( $_GET['uxb_preview'] )
+		|| ( function_exists( 'ux_builder_is_active' ) && ux_builder_is_active() );
+	if ( $preview || ng_storefront_has_home_source( $content )
+		|| ( $shop && ng_storefront_has_home_source( (string) get_theme_mod( 'html_shop_page_content', '' ) ) ) ) {
+		ng_storefront_home_assets();
+	}
+
+	// Also styles ordinary WP comments, pagination, and cards outside WC routes.
+	ng_storefront_enqueue_asset( 'style', 'commerce' );
+	$account  = function_exists( 'is_account_page' ) && is_account_page();
+	$wish_id  = defined( 'YITH_WCWL' ) || function_exists( 'YITH_WCWL' )
+		? (int) get_option( 'yith_wcwl_wishlist_page_id' ) : 0;
+	$wishlist = ( $wish_id > 0 && is_page( $wish_id ) )
+		|| ( false !== strpos( $content, '[yith_wcwl_wishlist' ) && has_shortcode( $content, 'yith_wcwl_wishlist' ) );
+	if ( $preview || $account || $wishlist ) {
+		ng_storefront_enqueue_asset( 'style', 'account' );
+	}
+	if ( $preview || ( $account && is_user_logged_in() ) ) {
+		ng_storefront_enqueue_asset( 'script', 'account' );
+	}
+	if ( $preview || $wishlist || $shop || ( function_exists( 'ng_commerce_is_catalog' ) && ng_commerce_is_catalog() )
+		|| ( function_exists( 'is_product' ) && is_product() ) ) {
+		ng_storefront_enqueue_asset( 'script', 'commerce' );
 	}
 	$face = ng_text_face();
 	if ( function_exists( 'wc_get_price_thousand_separator' ) && 0 === strpos( get_locale(), 'fa' ) ) {
@@ -207,14 +282,66 @@ add_action( 'wp_enqueue_scripts', function () {
 			) );
 		}
 	}
-	if ( is_front_page() || is_page() ) {
-		$icons = array();
-		foreach ( array( 'spark', 'gem', 'fire', 'truck', 'gift', 'headset' ) as $icon ) {
-			$icons[ $icon ] = ng_icon( $icon );
-		}
-		wp_localize_script( 'ng-store', 'ngOrnaments', $icons );
-	}
 }, 180 );
+
+// Nested UX Blocks, widgets and dynamic content may not be visible in the
+// queried post. Observe their output without rendering it twice or changing it.
+function ng_storefront_can_enqueue_rendered_assets() {
+	return did_action( 'wp_enqueue_scripts' ) && ! did_action( 'wp_print_footer_scripts' ) && wp_script_is( 'ng-store' );
+}
+
+function ng_storefront_rendered_assets( $html ) {
+	if ( ! is_string( $html ) || '' === $html ) {
+		return $html;
+	}
+	$home      = false !== strpos( $html, 'ng-home' );
+	$wishlist  = false !== strpos( $html, 'wishlist_table' );
+	$account   = false !== strpos( $html, 'ng-ac' );
+	$quickview = false !== strpos( $html, 'quick-view' );
+	if ( ! ( $home || $wishlist || $account || $quickview ) || ! ng_storefront_can_enqueue_rendered_assets() ) {
+		return $html;
+	}
+	if ( $home && ! ng_storefront_asset_queued( 'style', 'home' ) && ng_storefront_has_class( $html, 'ng-home' ) ) {
+		ng_storefront_home_assets();
+	}
+	$account_style   = ( $wishlist || $account ) && ! ng_storefront_asset_queued( 'style', 'account' );
+	$commerce_script = ( $wishlist || $quickview ) && ! ng_storefront_asset_queued( 'script', 'commerce' );
+	if ( $wishlist && ( $account_style || $commerce_script ) && ng_storefront_has_class( $html, 'wishlist_table' ) ) {
+		if ( $account_style ) {
+			ng_storefront_enqueue_asset( 'style', 'account' );
+			$account_style = false;
+		}
+		if ( $commerce_script ) {
+			ng_storefront_enqueue_asset( 'script', 'commerce' );
+			$commerce_script = false;
+		}
+	}
+	$account_script = $account && ! ng_storefront_asset_queued( 'script', 'account' ) && ng_storefront_has_class( $html, 'ng-ac-navigation' );
+	if ( $account && ( $account_style || $account_script )
+		&& ( ng_storefront_has_class( $html, 'ng-ac' ) || ng_storefront_has_class( $html, 'ng-ac-auth-scene' ) ) ) {
+		if ( $account_style ) {
+			ng_storefront_enqueue_asset( 'style', 'account' );
+		}
+		if ( $account_script ) {
+			ng_storefront_enqueue_asset( 'script', 'account' );
+		}
+	}
+	if ( $quickview && $commerce_script && ng_storefront_has_class( $html, 'quick-view' ) ) {
+		ng_storefront_enqueue_asset( 'script', 'commerce' );
+	}
+	return $html;
+}
+foreach ( array( 'do_shortcode_tag', 'render_block', 'the_content', 'widget_text_content', 'widget_custom_html_content' ) as $hook ) {
+	add_filter( $hook, 'ng_storefront_rendered_assets', 99 );
+}
+
+// Native product loops (e.g. classic cart cross-sells) can emit Quick View
+// outside the content filters, without making every cart load the script.
+add_action( 'woocommerce_before_shop_loop_item', function () {
+	if ( ng_storefront_can_enqueue_rendered_assets() && ! ng_storefront_asset_queued( 'script', 'commerce' ) ) {
+		ng_storefront_enqueue_asset( 'script', 'commerce' );
+	}
+} );
 
 add_action( 'flatsome_after_header', function () {
 	if ( ! ng_custom_header() || ng_auth_screen() ) {

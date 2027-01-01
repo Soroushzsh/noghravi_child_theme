@@ -206,3 +206,31 @@ if __name__ == "__main__":
     run("<script>document.documentElement.lang = 'en-US';</script>" + FORM + SCRIPT, untouched)
     run('<form class="checkout"><input name="unrelated" value="keep"></form>' + SCRIPT,
         "check(q('form').elements.namedItem('unrelated').value === 'keep', 'absent address fields');")
+    notices = """
+    <script>
+        const listeners = {};
+        window.jQuery = target => ({on: (name, ...args) => {
+            if (target === document.body) listeners[name.split('.')[0]] = args.at(-1);
+        }});
+    </script>
+    <form class="checkout">
+        <div class="woocommerce-NoticeGroup-checkout"></div>
+        <input id="billing_email" type="email" name="billing_email">
+        <button type="button" id="place_order">ثبت سفارش</button>
+    </form>"""
+    run(notices + SCRIPT, """
+        const button = q('#place_order'), group = q('.woocommerce-NoticeGroup-checkout');
+        button.focus(); listeners.checkout_error();
+        check(document.activeElement === button, 'leave missing notices alone');
+        group.innerHTML = '<ul role="alert" class="woocommerce-error"><li>نشانی را بررسی کنید</li></ul>';
+        listeners.checkout_error();
+        check(document.activeElement === group.firstChild && group.firstChild.tabIndex === -1 &&
+            group.firstChild.getAttribute('role') === 'alert', 'keyboard reaches native Woo errors');
+        q('#billing_email').focus();
+        listeners.checkout_error();
+        check(document.activeElement === q('#billing_email'), 'do not steal provider or field focus');
+        group.innerHTML = '<ul class="woocommerce-error" tabindex="0"><li>خطا</li></ul>';
+        button.focus(); listeners.checkout_error();
+        check(document.activeElement === group.firstChild && group.firstChild.tabIndex === 0,
+            'repeated errors use updated summary and retain provider tabindex');
+    """)

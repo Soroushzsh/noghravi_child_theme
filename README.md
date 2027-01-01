@@ -26,6 +26,9 @@ No settings, roles, payment gateways or accounts are changed by packaging.
 
 ## Development
 
+- [RC14 staging and acceptance matrix](docs/rc14-staging.md)
+- [Release operations and rollback](docs/release-operations.md)
+- [Asset loading and provider boundaries](docs/adr/005-storefront-loading.md)
 - [RC13 shop sidebar and staging retest](docs/rc13-staging.md)
 - [RC12 catalog, wishlist and checkout](docs/rc12-staging.md)
 - [RC11 scope and acceptance criteria](docs/rc11-plan.md)
@@ -34,7 +37,7 @@ No settings, roles, payment gateways or accounts are changed by packaging.
 
 ```sh
 python3 -B tests/test_builder.py
-php -n tests/catalog_sidebar.php
+for t in catalog_sidebar asset_scope account_orders auth_views storefront_labels; do php -n "tests/$t.php" || exit 1; done
 for f in noghravi-child/assets/ng/*.js tests/*.cjs; do node --check "$f" || exit 1; done
 find noghravi-child noghravi-store tests -name '*.php' -exec php -l {} \;
 ```

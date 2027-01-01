@@ -75,13 +75,14 @@ async function test(width) {
 	for (const type of ['keyDown', 'keyUp']) {
 		await cdp('Input.dispatchKeyEvent', {type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39});
 	}
-	assert.equal(await evaluate('form.elements.min_price.value'), '10000010');
+	assert.equal(await evaluate('form.elements.min_price.value'), '۱۰٬۰۰۰٬۰۱۰');
+	assert.equal(await evaluate("new FormData(form).get('min_price')"), '10000010');
 	for (const [from, to] of [[0, .2], [.5, .85]]) {
 		for (const [type, f] of [['touchStart', from], ['touchMove', (from+to)/2], ['touchMove', to], ['touchEnd', null]]) {
 			await cdp('Input.dispatchTouchEvent', {type, touchPoints: f === null ? [] : [{x: x+w*f, y}]});
 		}
 	}
-	const values = await evaluate('[Number(form.elements.min_price.value), Number(form.elements.max_price.value)]');
+	const values = await evaluate("['min_price','max_price'].map(name=>Number(new FormData(form).get(name)))");
 	console.log(width, values);
 	assert(Math.abs(values[0]-13000000) < 150000);
 	assert(Math.abs(values[1]-22750000) < 150000);

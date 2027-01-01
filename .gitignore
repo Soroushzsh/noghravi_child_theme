@@ -27,9 +27,12 @@
 !/docs/rc11-staging.md
 !/docs/rc12-staging.md
 !/docs/rc13-staging.md
+!/docs/rc14-staging.md
+!/docs/release-operations.md
 !/docs/adr/
 /docs/adr/*
 !/docs/adr/004-public-source.md
+!/docs/adr/005-storefront-loading.md
 __pycache__/
 *.pyc
 .env*

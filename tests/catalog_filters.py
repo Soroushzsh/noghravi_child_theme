@@ -34,8 +34,8 @@ page = """
  <input type="hidden" name="orderby" value="date">
  <fieldset class="ng-price-filter" data-unit="تومان">
  <legend>محدوده قیمت (تومان)</legend>
- <label>از قیمت<input type="text" name="min_price" dir="ltr" value=""></label>
- <label>تا قیمت<input type="text" name="max_price" dir="ltr" value="17500000"></label></fieldset>
+ <label>از قیمت<input type="text" name="min_price" inputmode="decimal" maxlength="24" dir="ltr" value=""></label>
+ <label>تا قیمت<input type="text" name="max_price" inputmode="decimal" maxlength="24" dir="ltr" value="17500000"></label></fieldset>
  <label class="ng-stock-filter"><input type="checkbox" name="ng_stock" value="1" checked> فقط محصولات موجود</label>
  <div class="ng-filter-actions"><button type="submit" class="button primary">نمایش محصولات</button>
  <a href="/shop/?filter_color=red&amp;orderby=date">حذف فیلترهای قیمت و موجودی</a></div>
@@ -67,6 +67,8 @@ const chips=[...panel.querySelectorAll('.ng-facet-chips a')];
 check(chips.length===2 && chips[0].textContent.includes('۱۷٬۵۰۰٬۰۰۰'),'localized active values');
 check(chips[0].search==='?filter_color=red&orderby=date&ng_stock=1','remove only price');
 check(chips[1].search==='?filter_color=red&orderby=date&max_price=17500000','remove only stock');
+check(form.elements.max_price.value==='۱۷٬۵۰۰٬۰۰۰' &&
+    new FormData(form).get('max_price')==='17500000','grouped applied field, unchanged FormData');
 check(!q('.product-categories a').offsetWidth,'categories collapsed');
 q('.widget_product_categories summary').click();await frame();
 check(q('.product-categories a').offsetHeight>=44 && q('.product-categories a').pathname==='/rings/','category link');
@@ -79,15 +81,71 @@ check(document.documentElement.scrollWidth<=innerWidth,'no page overflow');
 interaction = """
 check(!q('.widget_price_filter').offsetWidth,'no duplicate widget');
 const min=form.elements.min_price,max=form.elements.max_price,stock=form.elements.ng_stock;
-check(q('.ng-range input').offsetWidth && !new FormData(form).has('min_price'),'range with unset minimum');
+const low=q('.ng-range input');
+check(low.offsetWidth && min.value==='' && min.placeholder==='۱۰٬۰۰۰٬۰۰۰' &&
+    !new FormData(form).has('min_price'),'range with unset minimum');
+low.focus();low.stepUp();low.dispatchEvent(new Event('input',{bubbles:true}));
+check(min.value==='۱۰٬۰۰۰٬۰۱۰' && max.value==='۱۷٬۵۰۰٬۰۰۰' &&
+    new FormData(form).get('min_price')==='10000010','slider formats only its own field without changing FormData');
+max.focus();
+check(document.activeElement===max && max.value==='17500000','applied maximum is editable on focus');
+min.focus();
+check(document.activeElement===min && min.value==='10000010' && max.value==='۱۷٬۵۰۰٬۰۰۰',
+    'slider minimum is editable on focus, maximum regroups on blur');
 check(stock.checked && stock.getAttribute('role')==='switch','stock');
 stock.click();check(!new FormData(form).has('ng_stock'),'clear stock');
-const submit=()=>form.dispatchEvent(new Event('submit',{cancelable:true}));
+const submit=()=>{
+    let allowed=false;
+    const intercept=event=>{allowed=!event.defaultPrevented;event.preventDefault();};
+    form.addEventListener('submit',intercept);
+    form.requestSubmit();
+    form.removeEventListener('submit',intercept);
+    return allowed;
+};
 min.value='۱۹٬۰۰۰٬۰۰۰';
 q('.ng-filter-form summary').click();
 check(!submit() && !max.validity.valid && max.closest('details').open,'show invalid range inside closed section');
 min.value='۱۱٬۰۰۰٬۰۰۰';min.dispatchEvent(new Event('input',{bubbles:true}));
 check(submit() && new FormData(form).get('min_price')==='11000000' && max.validity.valid,'exact amount');
+"""
+
+formatting = """
+const min=form.elements.min_price,max=form.elements.max_price;
+const type=(field,value)=>{
+    field.focus();field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));
+};
+check(max.value==='۱۷٬۵۰۰٬۰۰۰٫۰۰۰۰۱۰۰' && max.defaultValue==='17500000.0000100',
+    'applied decimal is grouped with full precision');
+max.focus();
+check(max.value==='17500000.0000100','focus restores every applied decimal digit');
+max.blur();
+const precise='12345678.1234567890120';
+type(min,precise);min.blur();
+check(min.value==='۱۲٬۳۴۵٬۶۷۸٫۱۲۳۴۵۶۷۸۹۰۱۲۰' && min.value.length===min.maxLength &&
+    new FormData(form).get('min_price')===precise,'format a precise price at the length limit');
+min.focus();
+check(min.value===precise,'focus preserves exact manual precision');
+min.blur();
+let submitted;
+form.addEventListener('submit',event=>{
+    if(!event.defaultPrevented) submitted=new FormData(form);
+    event.preventDefault();
+},{once:true});
+form.requestSubmit();
+check(submitted?.get('min_price')===precise && submitted.get('max_price')==='17500000.0000100',
+    'native submit normalizes both grouped prices without rounding');
+const wide='12345678.123456789012000';
+type(min,wide);min.blur();
+check(min.value===wide && min.maxLength===24,
+    'keep a price editable if grouping would exceed maxlength');
+type(min,'.123400');min.blur();
+check(min.value==='٫۱۲۳۴۰۰' && new FormData(form).get('min_price')==='.123400','do not group a leading decimal');
+type(min,'۱۲٬۳۴۵۶');min.blur();
+check(min.value==='۱۲٬۳۴۵۶' && new FormData(form).get('min_price')==='۱۲٬۳۴۵۶','leave invalid manual grouping alone');
+type(min,'');min.blur();
+check(min.value==='' && !new FormData(form).has('min_price'),'a cleared price remains blank and omitted');
+check(q('.ng-facet-chips a').search==='?filter_color=red&orderby=date&ng_stock=1' &&
+    q('.ng-facet-chips a').textContent.includes('۱۷٬۵۰۰٬۰۰۰.۰۰۰۰۱۰۰'),'editing never rewrites preset chips');
 """
 
 if __name__ == '__main__':
@@ -99,6 +157,7 @@ if __name__ == '__main__':
     run(page.replace('data-step="10"', 'data-step="0.01"'), checks + """
         check(!q('.ng-range') && form.elements.max_price.offsetWidth,'no rounded slider for fractional metadata');
         """, 850, filters=True)
+    run(page.replace('value="17500000"', 'value="17500000.0000100"'), formatting, 850, filters=True)
     inactive = page.replace('value="17500000"', 'value=""').replace(' is-active', '')
     inactive = inactive.replace('<a href="/shop/?filter_color=red&amp;orderby=date">حذف فیلترهای قیمت و موجودی</a>', '')
     inactive = inactive.replace('<label class="ng-stock-filter"><input type="checkbox" name="ng_stock" value="1" checked> فقط محصولات موجود</label>', '')

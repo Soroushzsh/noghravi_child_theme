@@ -3,6 +3,60 @@
 (() => {
 	'use strict';
 
+	const displayedPrices = new WeakMap();
+	const persianDigits = value => value.replace(/\d/g, n => '۰۱۲۳۴۵۶۷۸۹'[n]);
+
+	function parsePrice(raw) {
+		const value = raw.trim()
+			.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15))
+			.replace(/٫/g, '.').replace(/٬/g, ',');
+		if (!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(value)) return null;
+		return value.replace(/,/g, '');
+	}
+
+	function editablePrice(field) {
+		const price = displayedPrices.get(field);
+		return price?.display === field.value ? price.raw : field.value;
+	}
+
+	function showPrice(field) {
+		if (document.activeElement === field) return;
+		const raw = editablePrice(field);
+		const value = parsePrice(raw);
+		if (value === null) return;
+		const [whole, fraction] = value.split('.');
+		const display = amount(whole) + (fraction === undefined ? '' : `٫${persianDigits(fraction)}`);
+		if (display === field.value || (field.maxLength >= 0
+			&& Math.max(raw.length, display.length) > field.maxLength)) return;
+		displayedPrices.set(field, { raw, display });
+		field.value = display;
+	}
+
+	function enhancePriceFields(form, fields) {
+		for (const field of fields) {
+			field.addEventListener('focus', () => {
+				const raw = editablePrice(field);
+				if (raw !== field.value) field.value = raw;
+				displayedPrices.delete(field);
+			});
+			field.addEventListener('input', () => displayedPrices.delete(field));
+			field.addEventListener('blur', () => showPrice(field));
+			showPrice(field);
+		}
+		// Commerce still validates and normalizes on submit. FormData can also
+		// be constructed without submit; never serialize our display formatting.
+		form.addEventListener('formdata', ({ formData }) => {
+			for (const field of fields) {
+				const raw = editablePrice(field);
+				if (raw !== field.value && formData.has(field.name)) formData.set(field.name, raw);
+			}
+		});
+		form.addEventListener('submit', event => {
+			// A rejected submission stays on this page. Keep unfocused prices readable.
+			if (event.defaultPrevented) fields.forEach(showPrice);
+		});
+	}
+
 	function ngCatalogRange(form, widget) {
 		const fieldset = form?.querySelector('fieldset.ng-price-filter');
 		if (!fieldset) return false;
@@ -32,11 +86,9 @@
 
 		// Project text onto the integer grid without rounding the stored amounts.
 		const manual = (index, roundUp) => {
-			const value = fields[index].value.trim()
-				.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15))
-				.replace(/٫/g, '.').replace(/٬/g, ',');
-			if (!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(value)) return null;
-			const [whole, fraction = ''] = value.replace(/,/g, '').split('.');
+			const value = parsePrice(fields[index].value);
+			if (value === null) return null;
+			const [whole, fraction = ''] = value.split('.');
 			return BigInt(whole || '0') + (roundUp && /[1-9]/.test(fraction) ? 1n : 0n);
 		};
 		const project = (value, roundUp) => {
@@ -71,6 +123,7 @@
 				if (next !== positions[index] && (other === null || (index ? next >= other : next <= other))) {
 					fields[index].value = String(next);
 					fields[index].dispatchEvent(new Event('input', { bubbles: true }));
+					showPrice(fields[index]);
 				} else {
 					sync();
 				}
@@ -98,8 +151,7 @@
 	}
 
 	function amount(value) {
-		return value.replace(/\d+/, part => part.replace(/\B(?=(\d{3})+(?!\d))/g, '٬'))
-			.replace(/\d/g, n => '۰۱۲۳۴۵۶۷۸۹'[n]);
+		return persianDigits(value.replace(/\d+/, part => part.replace(/\B(?=(\d{3})+(?!\d))/g, '٬')));
 	}
 
 	function heading(panel, form, unit) {
@@ -182,6 +234,8 @@
 			panel.append(form);
 		}
 		panel.classList.add('ng-facet-panel');
+		enhancePriceFields(form, fields.querySelectorAll(
+			'input[type="text"][name="min_price"], input[type="text"][name="max_price"]'));
 		const stock = form.querySelector('.ng-stock-filter input');
 		if (stock) stock.setAttribute('role', 'switch');
 		trigger.querySelector('strong').textContent = 'فیلترها';
