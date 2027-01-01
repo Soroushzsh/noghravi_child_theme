@@ -72,10 +72,15 @@ class Storefront(unittest.TestCase):
                        if n not in rc12.namelist() or rc12.read(n) != rc13.read(n)}
             self.assertEqual(changed, {"style.css", "inc/commerce.php", "assets/ng/commerce.js",
                                        "assets/ng/filters.css", "assets/ng/filters.js"})
-            self.assertEqual(set(rc13.namelist()), set(self.zip.namelist()))
-            changed = {n[len(slug):] for n in self.zip.namelist() if rc13.read(n) != self.zip.read(n)}
+            rc14 = ZipFile(root / "dist/rc14/noghravi-child.zip")
+            self.addCleanup(rc14.close)
+            self.assertEqual(set(rc13.namelist()), set(rc14.namelist()))
+            changed = {n[len(slug):] for n in rc14.namelist() if rc13.read(n) != rc14.read(n)}
             self.assertEqual(changed, {"style.css", "inc/storefront.php", "inc/commerce.php",
                                        "assets/ng/filters.js", "assets/ng/checkout.js"})
+            self.assertEqual(set(rc14.namelist()), set(self.zip.namelist()))
+            changed = {n[len(slug):] for n in self.zip.namelist() if rc14.read(n) != self.zip.read(n)}
+            self.assertEqual(changed, {"style.css", "assets/ng/filters.css"})
 
     def test_quick_view_and_pages(self):
         with ZipFile(root.parent / "current-theme/flatsome-fa.zip") as z:

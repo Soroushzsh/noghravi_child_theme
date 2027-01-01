@@ -81,6 +81,24 @@ body.ng-site .ng-facet-panel .searchform button.ux-search-submit {
 	color: var(--ng-wine);
 }
 body.ng-site .ng-facet-panel .searchform button.ux-search-submit:hover { background: var(--ng-rose); }
+
+/* Flatsome uses .loading during autocomplete, before the search is submitted. */
+body.ng-site #shop-sidebar.ng-facet-panel .widget_product_search
+form.searchform:not([disabled], [aria-disabled="true"], .disabled, [aria-busy="true"], .busy, .is-busy, .processing, .is-processing)
+button.ux-search-submit.submit-button.button.loading:is([type="submit"], :not([type])):not(
+	:disabled, [aria-disabled="true"], .disabled, [aria-busy="true"], .busy, .is-busy, .processing, .is-processing
+) {
+	pointer-events: auto !important;
+}
+#shop-sidebar.ng-facet-panel .widget_product_search .searchform button.ux-search-submit.loading > :is(i, svg) {
+	opacity: 0;
+}
+#shop-sidebar.ng-facet-panel .widget_product_search .searchform button.ux-search-submit.loading::after {
+	/* Match the native spinner's physical sides in RTL too. */
+	border-bottom-color: var(--ng-wine);
+	border-left-color: var(--ng-wine);
+}
+
 body.ng-site .ng-facet-group, body.ng-site .ng-facet-panel .ng-stock-filter {
 	border-block-start: 1px solid var(--ng-line);
 }

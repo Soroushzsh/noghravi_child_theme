@@ -26,6 +26,7 @@ No settings, roles, payment gateways or accounts are changed by packaging.
 
 ## Development
 
+- [RC15 sidebar search and staging retest](docs/rc15-staging.md)
 - [RC14 staging and acceptance matrix](docs/rc14-staging.md)
 - [Release operations and rollback](docs/release-operations.md)
 - [Asset loading and provider boundaries](docs/adr/005-storefront-loading.md)

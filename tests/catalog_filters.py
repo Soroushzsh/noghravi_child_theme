@@ -20,7 +20,7 @@ page = """
  <div id="shop-sidebar" class="sidebar-inner col-inner">
  <aside class="widget widget_product_search"><form class="searchform" role="search">
  <div class="flex-row relative"><div class="flex-col flex-grow"><input name="s" class="search-field mb-0" type="search"></div>
- <div class="flex-col"><button class="ux-search-submit submit-button secondary button icon mb-0" aria-label="جستجو">⌕</button></div>
+ <div class="flex-col"><button class="ux-search-submit submit-button secondary button icon mb-0" aria-label="جستجو"><i class="icon-search"></i></button></div>
  </div></form></aside>
  <aside class="widget widget_product_categories"><span class="widget-title shop-sidebar">دسته‌بندی کالاها</span>
  <div class="is-divider small"></div><ul class="product-categories">
@@ -148,7 +148,47 @@ check(q('.ng-facet-chips a').search==='?filter_color=red&orderby=date&ng_stock=1
     q('.ng-facet-chips a').textContent.includes('۱۷٬۵۰۰٬۰۰۰.۰۰۰۰۱۰۰'),'editing never rewrites preset chips');
 """
 
+search_while_loading = """
+if(innerWidth<850){opener.click();await frame();}
+const submit=q('.widget_product_search button'), search=submit.form;
+const target=()=>{
+    const r=submit.getBoundingClientRect();
+    return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+};
+const ordinary=document.createElement('button');
+ordinary.className='button loading';
+document.body.append(ordinary);
+check(getComputedStyle(ordinary).pointerEvents==='none','parent loading behavior still present');
+let submitted=0;
+search.addEventListener('submit',e=>{e.preventDefault();submitted++;});
+search.elements.s.value='دستبند';
+const icon=submit.querySelector('i'), before=submit.getBoundingClientRect();
+if(innerWidth>=850)submit.type='submit';
+submit.classList.add('loading');
+await frame();
+const after=submit.getBoundingClientRect(), spinner=getComputedStyle(submit,'::after');
+check(before.width===after.width && before.height===after.height,'stable loading button');
+check(getComputedStyle(icon).opacity==='0' && spinner.content!=='none' &&
+    spinner.borderLeftColor===spinner.borderBottomColor && spinner.borderLeftColor!==spinner.borderTopColor &&
+    spinner.borderTopColor===spinner.borderRightColor,'native half-ring replaces icon while loading');
+check(submit.contains(target()),'pending suggestions do not swallow submit click');
+target().click();
+check(submitted===1 && search.elements.s.value==='دستبند','one native search submission');
+for (const [el,attr] of [[submit,'disabled'],[submit,'aria-disabled'],[submit,'aria-busy'],[search,'aria-busy']]){
+    el.setAttribute(attr,'true');
+    check(!submit.contains(target()),'honor '+attr);
+    el.removeAttribute(attr);
+}
+search.classList.add('processing');
+check(!submit.contains(target()),'busy form remains locked');
+search.classList.remove('processing');
+submit.classList.remove('loading');
+check(submit.contains(target()) && submitted===1 && getComputedStyle(icon).opacity==='1','ordinary button restored');
+"""
+
 if __name__ == '__main__':
+    for width in (320, 390, 849, 850, 1440):
+        run(page, search_while_loading, width, filters=True)
     for width in (320, 390, 480, 768, 849, 850, 1024, 1440):
         run(page, checks + interaction, width, filters=True)
     run(page.replace(price, ''), checks + """

@@ -1,7 +1,8 @@
 # Release operations — Flatsome child on cPanel
 
 This is an advisory checklist, not an execution record or production approval.
-RC14 is for protected staging only. Use the [candidate acceptance matrix](rc14-staging.md)
+RC15 is for protected staging only. Follow the [search retest](rc15-staging.md),
+use the [candidate acceptance matrix](rc14-staging.md)
 and repeat [the sidebar tests](rc13-staging.md).
 
 ## Before touching staging
@@ -31,7 +32,7 @@ and repeat [the sidebar tests](rc13-staging.md).
   browser profiles; compare carts, wishlists and account content, then verify
   refresh and Back after logout reveal no private data. Check cache status and
   response behavior, not headers alone.
-- [ ] Compare the installed baseline and RC14 on the same staging stack,
+- [ ] Compare the installed baseline and RC15 on the same staging stack,
   routes, test data, device/network profile and cache settings. Measure cold
   (fresh browser and controlled staging cache state) and warm repeat visits
   separately, including the cart and checkout. Keep session bypass in both
@@ -42,8 +43,10 @@ and repeat [the sidebar tests](rc13-staging.md).
   Do not purge production caches or enable public debug output for diagnosis.
 - [ ] **Open release blocker:** Cold performance is unresolved. Prior RC12
   Woo Cart block observations were TTFB **>3 s** and cold LCP **7–12 s**;
-  one RC13 sample was 3.76 s TTFB and 10.62 s LCP. These are not RC14
-  measurements. Reproduce the prior setup where feasible and
+  one RC13 sample was 3.76 s TTFB and 10.62 s LCP. On installed RC14 three
+  instrumented guest pairs measured cold LCP 5.91–19.27 s and repeat LCP
+  1.59–3.76 s. These are not field percentiles or proof of a regression.
+  Reproduce the prior setup where feasible and
   also test the intended cart configuration. Record the difference explicitly;
   warm results do not close the blocker. Agree cold budgets before testing.
 - [ ] Record each check as **Pass / Fail / Blocked / Not applicable**, with
@@ -58,7 +61,7 @@ and repeat [the sidebar tests](rc13-staging.md).
 - [ ] Before any live change, the release owner must separately approve the
   exact ZIP/hash, window, test evidence, verified backup, rollback owner and
   agreed thresholds. A passing fixture or staging result is not approval.
-  RC14 has no production approval.
+  RC15 has no production approval.
 - [ ] Proposed rollout stop thresholds for owner sign-off: **any** cross-user
   data exposure, checkout outage, incorrect total or duplicate order; **two
   consecutive** failed storefront/cart probes one minute apart; or **5xx >1%**
