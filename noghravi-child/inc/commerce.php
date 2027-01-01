@@ -6,6 +6,12 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'wp_enqueue_scripts', static function () {
+	if ( ng_commerce_is_catalog() ) {
+		$base    = get_stylesheet_directory_uri() . '/assets/ng/filters.';
+		$version = wp_get_theme()->get( 'Version' );
+		wp_enqueue_style( 'ng-filters', $base . 'css', array( 'ng-commerce' ), $version );
+		wp_enqueue_script( 'ng-filters', $base . 'js', array( 'ng-commerce' ), $version, true );
+	}
 	if ( is_checkout() && ! is_wc_endpoint_url() && ! has_block( 'woocommerce/checkout', get_queried_object_id() )
 		&& 0 === strpos( get_locale(), 'fa' ) ) {
 		wp_enqueue_script( 'ng-checkout', get_stylesheet_directory_uri() . '/assets/ng/checkout.js',
@@ -315,7 +321,7 @@ function ng_commerce_catalog_toolbar() {
 						<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 					<?php endif; ?>
 				<?php endforeach; ?>
-				<fieldset class="ng-price-filter">
+				<fieldset class="ng-price-filter" data-unit="<?php echo esc_attr( wp_strip_all_tags( $unit ) ); ?>">
 					<legend>محدوده قیمت (<?php echo esc_html( $unit ); ?>)</legend>
 					<label>از قیمت<input name="min_price" type="text" inputmode="decimal" maxlength="24" dir="ltr" value="<?php echo esc_attr( $min ); ?>"></label>
 					<label>تا قیمت<input name="max_price" type="text" inputmode="decimal" maxlength="24" dir="ltr" value="<?php echo esc_attr( $max ); ?>"></label>

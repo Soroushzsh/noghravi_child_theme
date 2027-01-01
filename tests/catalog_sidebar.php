@@ -57,6 +57,16 @@ function is_feed() { return $GLOBALS['request']['feed']; }
 function is_embed() { return $GLOBALS['request']['embed']; }
 function is_404() { return $GLOBALS['request']['404']; }
 function is_shop() { return $GLOBALS['request']['shop']; }
+function is_checkout() { return false; }
+function is_cart() { return false; }
+function get_stylesheet_directory_uri() { return '/child'; }
+function wp_get_theme() {
+	return new class {
+		public function get( $key ) { return 'Version' === $key ? 'candidate' : ''; }
+	};
+}
+function wp_enqueue_script( ...$args ) { $GLOBALS['assets'][] = $args; }
+function wp_enqueue_style( ...$args ) { $GLOBALS['assets'][] = $args; }
 function is_product_taxonomy() { return $GLOBALS['request']['taxonomy']; }
 function is_search() { return $GLOBALS['request']['search']; }
 function is_product() { return $GLOBALS['request']['product']; }
@@ -208,6 +218,24 @@ same( 'left-sidebar', catalog_layout(), 'default left fallback part not verified
 catalog_fixture();
 unset( $GLOBALS['parts']['woocommerce/layouts/category-none.php'] );
 same( 'left-sidebar', catalog_layout(), 'native none part not verified' );
+
+foreach ( array(
+	array( array(), true ),
+	array( array( 'shop' => false, 'taxonomy' => true ), true ),
+	array( array( 'shop' => false, 'search' => true, 'post_type' => 'product' ), true ),
+	array( array( 'shop' => false, 'search' => true, 'post_type' => 'post' ), false ),
+	array( array( 'shop' => false, 'product' => true ), false ),
+	array( array( 'shop' => false ), false ),
+) as list( $request, $catalog ) ) {
+	catalog_fixture( $request );
+	$GLOBALS['assets'] = array();
+	do_action( 'wp_enqueue_scripts' );
+	$expected = array(
+		array( 'ng-filters', '/child/assets/ng/filters.css', array( 'ng-commerce' ), 'candidate' ),
+		array( 'ng-filters', '/child/assets/ng/filters.js', array( 'ng-commerce' ), 'candidate', true ),
+	);
+	same( $catalog ? $expected : array(), $GLOBALS['assets'], 'catalog-only filter bundle' );
+}
 
 define( 'REST_REQUEST', true );
 catalog_fixture();

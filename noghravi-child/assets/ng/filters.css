@@ -1,0 +1,242 @@
+/* One native sidebar, also used by Flatsome's off-canvas lightbox. */
+body.ng-site #shop-sidebar.ng-facet-panel {
+	--panel-gap: clamp(12px, 1.2vw, 18px);
+	padding: 0 var(--panel-gap) var(--panel-gap);
+	border: 1px solid var(--ng-line);
+	border-radius: 16px;
+	background: #fff;
+	color: var(--ng-ink);
+	text-align: start;
+}
+body.ng-site .ng-facet-head,
+body.ng-site .ng-facet-group > summary,
+body.ng-site .ng-facet-panel .ng-stock-filter {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	min-height: 56px;
+	color: var(--ng-ink);
+	font-weight: 650;
+	font-size: .91rem;
+}
+body.ng-site .ng-facet-head h2 {
+	margin: 0;
+	color: inherit;
+	font-size: 1.13rem;
+	line-height: 1.6;
+}
+body.ng-site .ng-facet-head a,
+body.ng-site .ng-facet-chips a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--ng-wine);
+	font-size: .8rem;
+	font-weight: 600;
+}
+body.ng-site .ng-facet-head a { white-space: nowrap; }
+body.ng-site .ng-facet-head a:hover { text-decoration: underline; }
+body.ng-site .ng-facet-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-end: 12px;
+}
+body.ng-site .ng-facet-chips a {
+	gap: 8px;
+	border-radius: 12px;
+	padding-inline: 10px;
+	background: var(--ng-rose);
+	overflow-wrap: anywhere;
+}
+body.ng-site .ng-facet-chips a::after { content: "×"; font: 20px/1 sans-serif; }
+body.ng-site .ng-facet-chips a:hover { background: var(--ng-wine); color: white; }
+body.ng-site .ng-facet-panel :is(a, summary, button, input):focus-visible {
+	outline: 2px solid var(--ng-wine);
+	outline-offset: 2px;
+}
+body.ng-site .ng-facet-panel .widget_product_search,
+body.ng-site .ng-facet-panel .widget_product_categories,
+body.ng-site .ng-facet-panel .widget_layered_nav:has(> .ng-facet-group),
+body.ng-site .ng-facet-panel .searchform { margin: 0; }
+body.ng-site .ng-facet-panel .widget_product_search { padding-block: 0 14px; }
+body.ng-site .ng-facet-panel .searchform .flex-row {
+	background: #f6f4f4;
+	border-radius: 11px;
+}
+body.ng-site .ng-facet-panel .searchform .flex-grow { min-width: 0; }
+body.ng-site .ng-facet-panel .searchform :is(input[type=search], button.ux-search-submit) {
+	height: 44px;
+	margin: 0;
+	background: transparent;
+	border: none;
+	border-radius: 11px;
+	box-shadow: none;
+	color: var(--ng-ink);
+	transition: none;
+}
+body.ng-site .ng-facet-panel .searchform button.ux-search-submit {
+	min-width: 44px;
+	color: var(--ng-wine);
+}
+body.ng-site .ng-facet-panel .searchform button.ux-search-submit:hover { background: var(--ng-rose); }
+body.ng-site .ng-facet-group, body.ng-site .ng-facet-panel .ng-stock-filter {
+	border-block-start: 1px solid var(--ng-line);
+}
+body.ng-site .ng-facet-group > summary {
+	cursor: pointer;
+	list-style: none;
+}
+body.ng-site .ng-facet-group > summary::-webkit-details-marker { display: none; }
+body.ng-site .ng-facet-group:not([open]) > :not(summary),
+body.ng-site .ng-facet-panel :is(.widget-title, .widget_price_filter)[hidden] { display: none !important; }
+body.ng-site .ng-facet-group > summary::after {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border: solid currentColor;
+	border-width: 0 1.5px 1.5px 0;
+	transform: translateY(-2px) rotate(45deg);
+	margin-inline-end: 5px;
+}
+body.ng-site .ng-facet-group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+body.ng-site .ng-facet-group > summary:hover,
+body.ng-site .ng-facet-panel .product-categories :is(.current-cat > a, a:hover) { color: var(--ng-wine); }
+body.ng-site .ng-facet-group > ul { margin: 0 0 12px; }
+body.ng-site .ng-facet-group li { border: 0; }
+body.ng-site .ng-facet-group li a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--ng-ink);
+	font-size: .88rem;
+}
+body.ng-site .ng-facet-panel .ng-filter-form {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+body.ng-site .ng-facet-panel .ng-price-filter {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-block-end: 16px;
+}
+body.ng-site .ng-facet-panel .ng-price-filter label {
+	display: grid;
+	grid-template-columns: 1.3em minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: .82rem;
+	font-weight: 500;
+}
+body.ng-site .ng-facet-panel .ng-price-filter input[type=text] {
+	width: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 0 4px;
+	text-align: center;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--ng-ink);
+	background: #fff;
+	border-color: #d8d0d1;
+}
+body.ng-site .ng-facet-panel input[type=text]::placeholder { color: #736769; opacity: 1; }
+body.ng-site .ng-facet-panel .ng-stock-filter { margin-block-end: 10px; }
+body.ng-site .ng-facet-panel .ng-stock-filter input[type=checkbox] {
+	order: 1;
+	appearance: none;
+	flex: none;
+	width: 42px;
+	height: 24px;
+	padding: 3px;
+	margin: 0;
+	border: 0;
+	border-radius: 20px;
+	box-shadow: none;
+	background: var(--ng-muted);
+	cursor: pointer;
+}
+body.ng-site .ng-facet-panel .ng-stock-filter input::before {
+	content: "";
+	display: block;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: white;
+}
+body.ng-site .ng-facet-panel .ng-stock-filter input:checked { background: var(--ng-wine); }
+body.ng-site .ng-facet-panel .ng-stock-filter input:checked::before { margin-inline-start: auto; }
+body.ng-site .ng-facet-panel .ng-filter-actions button { width: 100%; padding-inline: 6px; }
+body.ng-site .ng-facet-panel .ng-filter-actions { margin-block-start: 6px; }
+
+/* Keep both range controls in the tab order; only the thumbs capture drags. */
+body.ng-site .ng-range { position: relative; height: 44px; }
+body.ng-site .ng-range::before {
+	content: "";
+	position: absolute;
+	inset: 20px 12px;
+	border-radius: 4px;
+	background: linear-gradient(to right, var(--ng-line) var(--low), var(--ng-wine) var(--low) var(--high), var(--ng-line) var(--high));
+}
+body.ng-site .ng-price-filter .ng-range input[type=range] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	pointer-events: none;
+	appearance: none;
+	direction: ltr;
+}
+body.ng-site .ng-range input:focus { z-index: 1; }
+body.ng-site .ng-range input::-webkit-slider-thumb {
+	appearance: none;
+	width: 24px;
+	height: 44px;
+	background: radial-gradient(circle, white 6px, var(--ng-wine) 7px 10px, transparent 11px);
+	cursor: grab;
+	pointer-events: auto;
+}
+body.ng-site .ng-range input::-moz-range-thumb {
+	width: 24px;
+	height: 44px;
+	border: none;
+	background: radial-gradient(circle, white 6px, var(--ng-wine) 7px 10px, transparent 11px);
+	cursor: grab;
+	pointer-events: auto;
+}
+body.ng-site .ng-catalog-toolbar > .ng-filter-toggle { text-decoration: none; }
+@media (min-width: 850px) {
+	body.ng-site .ng-catalog-toolbar > .ng-filter-toggle { display: none; }
+	body.ng-site .ng-catalog-toolbar.ng-with-panel { column-gap: 0; }
+}
+@media (min-width: 850px) and (max-width: 1099px) {
+	body.ng-site .category-page-row > .large-3:has(.ng-facet-panel) {
+		flex: 0 0 258px;
+		max-width: 258px;
+	}
+	body.ng-site .category-page-row:has(.large-3 .ng-facet-panel) > .large-9 {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+@media (max-width: 849px) {
+	body.ng-site .mfp-content #shop-sidebar.ng-facet-panel {
+		padding: 8px 18px calc(24px + var(--ng-safe));
+		border: 0;
+		border-radius: 0;
+	}
+}
+@media (forced-colors: active) {
+	body.ng-site .ng-facet-panel .ng-stock-filter input[type=checkbox] { appearance: auto; }
+	body.ng-site .ng-facet-panel .ng-stock-filter input::before, body.ng-site .ng-range { display: none; }
+}

@@ -26,7 +26,8 @@ No settings, roles, payment gateways or accounts are changed by packaging.
 
 ## Development
 
-- [RC12 candidate and staging retest](docs/rc12-staging.md)
+- [RC13 shop sidebar and staging retest](docs/rc13-staging.md)
+- [RC12 catalog, wishlist and checkout](docs/rc12-staging.md)
 - [RC11 scope and acceptance criteria](docs/rc11-plan.md)
 - [Staging settings and retest instructions](docs/rc11-staging.md)
 - [Source and package boundaries](docs/adr/004-public-source.md)

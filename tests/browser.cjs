@@ -353,13 +353,17 @@ async function wishlist(p) {
 			});
 			await test('price filter and clear',async()=>{
 				await visit(guest,'shop');
-				await guest.locator('.ng-filter-toggle').click();
+				const showFilters = async () => {
+					const toggle = guest.locator('.ng-filter-toggle');
+					if (await toggle.isVisible()) await toggle.click();
+				};
+				await showFilters();
 				await guest.locator('.ng-filter-form input[name=max_price]').fill('۱۱٬۰۰۰٬۰۰۰');
 				await Promise.all([guest.waitForNavigation(),guest.locator('.ng-filter-actions button').click()]);
 				check(new URL(guest.url()).searchParams.get('max_price')==='11000000','wrong unit');
 				check(await guest.locator('.shop-container .product-small.box').count()===1,'wrong filtered count');
-				await guest.locator('.ng-filter-toggle').click();
-				await Promise.all([guest.waitForNavigation(),guest.locator('.ng-filter-actions a').click()]);
+				await showFilters();
+				await Promise.all([guest.waitForNavigation(),guest.locator('.ng-filter-actions a, .ng-facet-head a').click()]);
 				check(await guest.locator('.shop-container .product-small.box').count()>1,'clear failed');
 			});
 			await test('variation',async()=>{

@@ -53,10 +53,10 @@ product = """
 
 if __name__ == '__main__':
     for width in (320, 390, 849, 850, 1440):
-        run(catalog, checks, width)
-    run(catalog.replace('class="widget"', ''), "check(!original.closest('form') && original.offsetWidth,'unknown drawer');", 390)
+        run(catalog, checks, width, filters=True)
+    run(catalog.replace('class="widget"', ''), "check(!original.closest('form') && original.offsetWidth,'unknown drawer');", 390, filters=True)
     run(catalog.replace('inline-block"> ', 'inline-block"><a>Active</a>'), checks +
-        "check(q('.category-filtering .inline-block a').offsetWidth,'active filters preserved');", 390)
+        "check(q('.category-filtering .inline-block a').offsetWidth,'active filters preserved');", 390, filters=True)
     for width in (390, 1440):
         run(product, """
         const extra=q('.product-summary .add-to-wishlist-53');

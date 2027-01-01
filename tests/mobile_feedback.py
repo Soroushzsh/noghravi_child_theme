@@ -20,12 +20,12 @@ def data(name, mime):
     return "data:" + mime + ";base64," + base64.b64encode((assets / name).read_bytes()).decode()
 
 
-def run(body, checks, width=360, capture=None, height=930, budget=10000, cart=False):
+def run(body, checks, width=360, capture=None, height=930, budget=10000, cart=False, filters=False):
     with ZipFile(parent) as z:
         css = "\n".join(z.read("flatsome/assets/css/" + file).decode()
                         for file in ("flatsome-rtl.css", "flatsome-shop-rtl.css"))
     scripts = ""
-    for name in ("store", "commerce", "product-share"):
+    for name in ("store", "commerce", "product-share") + (("filters",) if filters else ()):
         css += (assets / (name + ".css")).read_text()
         scripts += "<script>" + (assets / (name + ".js")).read_text() + "</script>"
     if cart:

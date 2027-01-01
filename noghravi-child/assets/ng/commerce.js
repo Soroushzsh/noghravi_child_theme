@@ -39,6 +39,12 @@
 		const min = form.elements.namedItem('min_price');
 		const max = form.elements.namedItem('max_price');
 		const fields = [min, max];
+		// A price section may have been closed after editing. Expose its
+		// invalid input before the browser tries to focus it.
+		form.addEventListener('invalid', ({ target }) => {
+			const section = target.closest('details');
+			if (section && fields.includes(target)) section.open = true;
+		}, true);
 		form.addEventListener('input', () => fields.forEach((field) => field.setCustomValidity('')));
 		form.addEventListener('formdata', ({ formData }) => {
 			// Older WooCommerce filter implementations may interpret a blank maximum as zero.
